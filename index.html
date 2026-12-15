@@ -36,10 +36,45 @@ header {
 .unofficial { font-size:.72rem; background:#e8eef8; color:#2a5298; border:1px solid #c5d3e8; border-radius:4px; padding:2px 7px; margin-right:6px; vertical-align:middle; font-weight:500; white-space:nowrap; }
 .header-left { display:flex; align-items:center; }
 .header-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.header-right { display:flex; gap:5px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.header-menu, .header-menu-info { display:contents; }
+@media(min-width:601px){
+  .update-info { order:1; margin-left:auto; }
+  .header-meta { order:2; }
+  .user-badge  { order:3; }
+  .header-right{ order:4; }
+}
+.header-menu-btn { display:none; }
+.header-right { width:100%; display:flex; gap:5px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
 .update-info { font-size:.65rem; color:var(--text-muted); white-space:nowrap; }
 @media(max-width:600px){
-  .header-right .btn-sm { font-size:.68rem; padding:3px 8px; }
+  header { flex-wrap:nowrap; padding:4px 6px 4px 16px; }
+  .header-left { min-width:0; white-space:nowrap; }
+  .header-left .logo { font-size:1.15rem; letter-spacing:.04em; }
+  .header-meta { flex-wrap:nowrap; flex-shrink:0; gap:2px; }
+  .header-menu-btn {
+    display:flex; align-items:center; justify-content:center; width:44px; height:44px;
+    border:none; border-radius:8px; background:none; color:var(--accent); cursor:pointer;
+  }
+  .header-menu-btn[aria-expanded="true"] { background:var(--surface2); }
+  /* ボタン類は「…」メニューにまとめる */
+  .header-menu {
+    display:none; position:absolute; top:calc(100% + 6px); right:8px; width:min(260px, calc(100vw - 16px));
+    background:var(--surface); border-radius:12px; padding:6px; box-shadow:0 8px 28px rgba(26,39,68,.22);
+  }
+  .header-menu.open { display:block; }
+  .header-menu-info { display:flex; flex-direction:column; gap:2px; padding:8px 12px 10px; }
+  .header-menu-info .update-info { order:1; font-size:.72rem; }
+  .header-menu-info .user-badge { background:none; border:none; padding:0; font-size:.85rem; overflow-wrap:anywhere; }
+  .header-right { flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:0; }
+  .header-right .btn-sm {
+    display:flex; align-items:center; min-height:44px; padding:0 12px; border:none; border-radius:8px;
+    font-size:.85rem; text-align:left; text-decoration:none;
+  }
+  .header-right .btn-sm:active { background:var(--surface2); }
+  .header-right .btn-sm :is(i, svg) { display:none; }
+}
+@media(max-width:350px){
+  .header-left .logo { font-size:1rem; letter-spacing:0; }
 }
 .site-footer { text-align:center; padding:24px 16px; font-size:.72rem; color:var(--text-muted); border-top:1px solid var(--border); margin-top:32px; }
 .user-badge { font-size:.72rem; background:#dde6f5; border:1px solid var(--border); border-radius:20px; padding:3px 10px; color:var(--accent); font-weight:500; }
@@ -220,17 +255,24 @@ select.filter-sel { cursor:pointer; }
     <span class="logo">i7card manager</span>
   </div>
   <div class="header-meta">
-    <span class="update-info" id="update-info"></span>
     <div class="save-indicator"><div class="save-dot" id="save-dot"></div><span id="save-text"></span></div>
-    <span class="user-badge" id="user-badge" style="display:none"></span>
+    <button type="button" class="header-menu-btn" id="header-menu-btn" aria-label="メニュー" aria-expanded="false" aria-controls="header-menu" onclick="toggleHeaderMenu()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/></svg>
+    </button>
   </div>
-  <div class="header-right" style="width:100%;">
-    <button class="btn btn-sm" onclick="fetchCards(true)"><i data-lucide="refresh-cw" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>カード更新</button>
-    <a href="howto.html" class="btn btn-sm" target="_blank">使い方</a>
-    <a href="about.html" class="btn btn-sm" target="_blank">このサイトについて</a>
-    <button class="btn btn-sm" id="export-btn" style="display:none" onclick="showExportMenu()"><i data-lucide="image" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>画像出力</button>
-    <button class="btn btn-sm btn-primary" id="login-btn" style="display:none" onclick="showLoginScreen()"><i data-lucide="log-in" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>ログイン</button>
-    <button class="btn btn-sm" id="logout-btn" style="display:none" onclick="logout()"><i data-lucide="log-out" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>ログアウト</button>
+  <div class="header-menu" id="header-menu">
+    <div class="header-menu-info">
+      <span class="user-badge" id="user-badge" style="display:none"></span>
+      <span class="update-info" id="update-info"></span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-sm" onclick="fetchCards(true)"><i data-lucide="refresh-cw" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>カード更新</button>
+      <a href="howto.html" class="btn btn-sm" target="_blank">使い方</a>
+      <a href="about.html" class="btn btn-sm" target="_blank">このサイトについて</a>
+      <button class="btn btn-sm" id="export-btn" style="display:none" onclick="showExportMenu()"><i data-lucide="image" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>画像出力</button>
+      <button class="btn btn-sm btn-primary" id="login-btn" style="display:none" onclick="showLoginScreen()"><i data-lucide="log-in" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>ログイン</button>
+      <button class="btn btn-sm" id="logout-btn" style="display:none" onclick="logout()"><i data-lucide="log-out" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>ログアウト</button>
+    </div>
   </div>
 </header>
 
@@ -1044,6 +1086,25 @@ function initIcons() {
 }
 
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// =====================================================
+// ヘッダーメニュー（スマホ）
+// =====================================================
+function toggleHeaderMenu(open) {
+  const menu = document.getElementById('header-menu');
+  const isOpen = menu.classList.toggle('open', open);
+  document.getElementById('header-menu-btn').setAttribute('aria-expanded', isOpen);
+}
+// 項目を選んだとき・メニューの外を押したときに閉じる
+document.addEventListener('click', e => {
+  if (e.target.closest('#header-menu-btn')) return;
+  if (!e.target.closest('#header-menu') || e.target.closest('.header-right .btn')) toggleHeaderMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !document.getElementById('header-menu').classList.contains('open')) return;
+  toggleHeaderMenu(false);
+  document.getElementById('header-menu-btn').focus();
+});
 
 // =====================================================
 // 起動 — ログイン状態を復元
