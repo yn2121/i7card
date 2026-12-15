@@ -32,9 +32,9 @@ header {
   padding:10px 16px; display:flex; align-items:center; justify-content:space-between;
   flex-wrap:wrap; gap:6px; position:sticky; top:0; z-index:100;
 }
-.logo { font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.1em; }
-.unofficial { font-size:.72rem; background:#e8eef8; color:#2a5298; border:1px solid #c5d3e8; border-radius:4px; padding:2px 7px; margin-right:6px; vertical-align:middle; font-weight:500; white-space:nowrap; }
-.header-left { display:flex; align-items:center; }
+.logo { line-height:1; font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.1em; }
+.unofficial { font-size:.58rem; line-height:1.2; letter-spacing:.08em; font-weight:500; color:var(--text-muted); white-space:nowrap; }
+.header-left { display:flex; flex-direction:column; gap:1px; }
 .header-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .header-menu, .header-menu-info { display:contents; }
 @media(min-width:601px){
@@ -295,8 +295,8 @@ select.filter-sel { cursor:pointer; }
 
 <header>
   <div class="header-left">
-    <span class="unofficial">非公式</span>
     <span class="logo">i7card manager</span>
+    <span class="unofficial">非公式ファンツール</span>
   </div>
   <div class="header-meta">
     <div class="save-indicator"><div class="save-dot" id="save-dot"></div><span id="save-text"></span></div>
