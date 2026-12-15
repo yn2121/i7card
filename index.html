@@ -163,11 +163,10 @@ select.filter-sel { cursor:pointer; }
 /* グリッド */
 .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:11px; }
 .card {
-  background:var(--surface); border:1.5px solid var(--border); border-radius:10px;
-  padding:12px; transition:all .18s; position:relative; overflow:hidden; animation:fadeIn .22s ease both;
+  background:var(--surface); border-radius:10px;
+  padding:14px; transition:all .18s; position:relative; overflow:hidden; animation:fadeIn .22s ease both;
 }
 @keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
-.card::before { content:''; position:absolute; top:0;left:0;right:0;height:3px; background:var(--rc); }
 .card:hover { transform:translateY(-2px); box-shadow:0 5px 18px rgba(42,82,152,.13); }
 .card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
 .card-name { font-size:.86rem; font-weight:600; line-height:1.3; }
@@ -785,7 +784,6 @@ function appendCards(from, to) {
     const el = document.createElement('div');
     el.className = 'card';
     el.dataset.cardId = cd.id;
-    el.style.cssText = `--rc:${RARITY_COLORS[cd.rarity]||'#9ca3af'}`;
     el.innerHTML = buildCardHTML(cd);
     frag.appendChild(el);
   }
