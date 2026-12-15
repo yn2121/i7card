@@ -31,11 +31,11 @@
 body { background:var(--bg); color:var(--text); font-family:'M PLUS 1p',sans-serif; min-height:100vh; }
 
 header {
-  background:var(--surface); border-bottom:2px solid var(--accent); box-shadow:0 2px 12px rgba(42,82,152,.10);
+  background:var(--surface); border-bottom:1px solid var(--accent);
   padding:10px 16px; display:flex; align-items:center; justify-content:space-between;
   flex-wrap:wrap; gap:6px; position:sticky; top:0; z-index:100;
 }
-.logo { line-height:1; font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.1em; }
+.logo { line-height:1; font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.02em; }
 .unofficial { font-size:.58rem; line-height:1.2; letter-spacing:.08em; font-weight:500; color:var(--text-muted); white-space:nowrap; }
 .header-left { display:flex; flex-direction:column; gap:1px; }
 .header-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
@@ -52,7 +52,7 @@ header {
 @media(max-width:600px){
   header { flex-wrap:nowrap; padding:4px 6px 4px 16px; }
   .header-left { min-width:0; white-space:nowrap; }
-  .header-left .logo { font-size:1.15rem; letter-spacing:.04em; }
+  .header-left .logo { font-size:1.15rem; letter-spacing:.02em; }
   .header-meta { flex-wrap:nowrap; flex-shrink:0; gap:2px; }
   .header-menu-btn {
     display:flex; align-items:center; justify-content:center; width:44px; height:44px;
@@ -117,7 +117,7 @@ main { max-width:1060px; margin:0 auto; padding:20px 16px; }
   max-width:420px; margin:80px auto; background:var(--surface);
   border-radius:14px; padding:40px; text-align:center;
 }
-.login-screen .logo-big { font-family:'Rajdhani',sans-serif; font-size:2.2rem; font-weight:700; color:var(--accent); letter-spacing:.15em; margin-bottom:6px; }
+.login-screen .logo-big { font-family:'Rajdhani',sans-serif; font-size:2.2rem; font-weight:700; color:var(--accent); letter-spacing:.02em; margin-bottom:6px; }
 .login-screen p { font-size:.83rem; color:var(--text-muted); margin-bottom:28px; line-height:1.7; }
 .login-divider { font-size:.7rem; color:var(--text-muted); margin:16px 0; }
 .privacy-note { font-size:.72rem; color:var(--text-muted); line-height:1.7; background:#f0f4fb; border-radius:8px; padding:12px 14px; margin-bottom:16px; text-align:left; }
@@ -129,7 +129,7 @@ main { max-width:1060px; margin:0 auto; padding:20px 16px; }
 #login-message, #google-btn-fallback, #google-btn-fallback p { text-wrap:balance; word-break:auto-phrase; }
 @media(max-width:600px){
   .login-screen { margin:24px 16px; padding:32px 20px; }
-  .login-screen .logo-big { font-size:1.9rem; letter-spacing:.08em; }
+  .login-screen .logo-big { font-size:1.9rem; }
 }
 .btn-guest { min-height:44px; width:100%; justify-content:center; color:var(--text-muted); font-size:.82rem; }
 
