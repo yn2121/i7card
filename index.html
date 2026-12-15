@@ -10,14 +10,14 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="i7card manager">
-<meta property="og:description" content="【非公式】アイドリッシュセブンカード管理ツール">
-<meta property="og:image" content="https://i7card.vercel.app/ogp.png">
+<meta property="og:description" content="【非公式】アイナナのカード管理ツール">
+<meta property="og:image" content="https://i7card.vercel.app/ogp.png?v=2">
 <meta property="og:url" content="https://i7card.vercel.app/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="i7card manager">
-<meta name="twitter:description" content="【非公式】アイドリッシュセブンカード管理ツール">
-<meta name="twitter:image" content="https://i7card.vercel.app/ogp.png">
+<meta name="twitter:description" content="【非公式】アイナナのカード管理ツール">
+<meta name="twitter:image" content="https://i7card.vercel.app/ogp.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@1.92.0/dist/umd/lucide.min.js"></script>
 <style>
@@ -364,7 +364,7 @@ select.filter-sel { cursor:pointer; }
 /* カードが横に並ぶ幅では、覚醒やスキルがないカードも同じ高さにする */
 @media(min-width:434px){
   .awaken-row:empty { height:calc(.65rem * 1.5 + 7px); }
-  .skill-none { display:flex; min-height:30px; }
+  .skill-none { display:flex; visibility:hidden; min-height:30px; }
 }
 /* 手元にないカードではスキルLvを隠す（値は残るので、所持に戻すとまた出る） */
 .status-select:not([data-v="list"], [data-v="bench"]) ~ .skill-lv-wrap { display:none; }
@@ -1171,10 +1171,7 @@ function buildCardHTML(c) {
         <button class="lv-btn" onclick="changeLv('${c.id}',${max},1,this)" ${!currentUser || lv>=max?'disabled':''}>＋</button>
         <span class="lv-max">/ ${max}</span>
       </div>
-    </div>` : `<div class="skill-lv-wrap skill-none">
-      <span class="skill-lv-label">スキルLv</span>
-      <span class="skill-lv-label">なし</span>
-    </div>`}
+    </div>` : `<div class="skill-lv-wrap skill-none"></div>`}
   `;
 }
 
