@@ -31,7 +31,7 @@
 | `index.html` | メインアプリ本体 |
 | `about.html` | 免責事項・利用規約・プライバシー |
 | `howto.html` | 使い方ページ |
-| `gas_code_v2.gs` | Google Apps Script（バックエンド） |
+| `i7card_gas_v4.gs` | Google Apps Script（バックエンド） |
 
 ---
 
@@ -56,15 +56,12 @@ const COL = {
 client_id: '（管理者のみ）'
 ```
 
-### gas_code_v2.gs 内
+### i7card_gas_v4.gs 内
 
 ```javascript
 const CARD_SHEET_NAME = 'カード一覧';          // カードマスターのシート名
 const MY_DATA_SS_ID   = '（管理者のみ）'; // 所持データスプシID
-const ALLOWED_ORIGINS = [
-  'https://yn2121.github.io',
-  'https://i7card.vercel.app'
-];
+const CLIENT_ID       = '（管理者のみ）'; // index.html の client_id と同じ値
 ```
 
 ---
@@ -159,7 +156,8 @@ const MAIN_CHARAS = [
 
 ## セキュリティ
 
-- GAS側でリクエスト元オリジンをチェック（`ALLOWED_ORIGINS`）
+- ログイン時にGASがGoogleのIDトークンを検証し、セッショントークンを発行。所持データの読み書きにはこのトークンが必要（有効期限180日、利用中は自動延長）
+- スプレッドシートにはトークンのハッシュだけを保存
 - Googleログインは Google Identity Services で完結（パスワード等はサイトに渡らない）
 - キャラクター画像等の著作物は一切使用していない（テキスト情報のみ）
 

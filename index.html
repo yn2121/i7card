@@ -111,6 +111,9 @@ main { max-width:1060px; margin:0 auto; padding:20px 16px; }
 .privacy-note { font-size:.72rem; color:var(--text-muted); line-height:1.7; background:#f0f4fb; border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-bottom:16px; text-align:left; }
 .privacy-note a { color:var(--accent); text-decoration:none; }
 .privacy-note a:hover { text-decoration:underline; }
+.login-screen .login-note { font-size:.72rem; margin:16px 0 8px; }
+.login-screen .login-message { color:var(--accent); font-weight:500; margin:-12px 0 16px; }
+.login-message:empty { display:none; }
 .btn-guest { width:100%; justify-content:center; color:var(--text-muted); font-size:.82rem; }
 
 /* プログレス */
@@ -281,11 +284,16 @@ select.filter-sel { cursor:pointer; }
   <div class="login-screen">
     <div class="logo-big">i7card manager</div>
     <p>Googleアカウントでログインすると<br>どの端末からでも所持データが同期されます</p>
+    <p class="login-message" id="login-message" role="status"></p>
     <div class="privacy-note">ログインで使うのは<strong>お名前とユーザーID</strong>のみです。<br>メールアドレスはGoogleから届くデータに含まれますが、使用も保存もしません。<br>パスワードやドライブの中身は取得できません。<br><a href="about.html" target="_blank">詳しくはこちら →</a></div>
     <button class="btn-google" onclick="loginWithGoogle()">
       <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
       Googleでログイン
     </button>
+    <div id="google-btn-fallback" style="display:none">
+      <p class="login-note">ログイン画面が出ないときは、こちらのボタンを押してください</p>
+      <div id="google-btn" style="display:flex;justify-content:center;min-height:44px"></div>
+    </div>
     <div class="login-divider">または</div>
     <button class="btn btn-guest" onclick="loginAsGuest()">ログインせずに見る</button>
   </div>
@@ -361,6 +369,7 @@ const MASTER_KEY  = 'i7card_master';
 const UPDATED_KEY = 'i7card_updatedat';
 const USER_KEY    = 'i7card_user';
 const MYDATA_KEY   = 'i7card_mydata_cache';
+const RELOGIN_MESSAGE = '安全性を高めるため、もう一度ログインをお願いします。所持データはそのまま残っています。';
 
 const SKILL_MAX = { N:0, R:0, SR:3, SSR:4, UR:5 };
 const STATUS_LABELS = {
@@ -391,25 +400,58 @@ let otherUnitsSelected = false;
 // Googleログイン
 // =====================================================
 function loginWithGoogle() {
-  // Google Identity Services の One Tap を使用
+  if (!window.google?.accounts?.id) {
+    setLoginMessage('Googleの読み込み中です。少し待ってからもう一度押してください');
+    return;
+  }
   google.accounts.id.initialize({
-    // ★ Google Cloud Console で取得したクライアントIDに差し替えてください
     client_id: '464379591833-6pq6rdoid80rp1ftnepc9mm5b3vrku0i.apps.googleusercontent.com',
     callback: handleCredential,
     auto_select: true,
   });
   google.accounts.id.prompt();
+  // ブラウザの設定などで prompt が出ないことがあるため、公式ボタンも表示する
+  document.getElementById('google-btn-fallback').style.display = '';
+  google.accounts.id.renderButton(document.getElementById('google-btn'), { locale: 'ja' });
 }
 
-function handleCredential(response) {
-  // JWTをデコードしてユーザー情報取得
+function setLoginMessage(text) {
+  document.getElementById('login-message').textContent = text;
+}
+
+async function handleCredential(response) {
+  setLoginMessage('ログイン中...');
+  let token;
+  try {
+    ({ token } = await callApi({ action: 'login', idToken: response.credential }));
+  } catch {
+    setLoginMessage('ログインできませんでした。時間をおいてもう一度お試しください');
+    return;
+  }
+  setLoginMessage('');
   const payload = parseJwt(response.credential);
-  currentUser = {
-    id:    payload.sub,   // GoogleユーザーID（一意）
-    name:  payload.name,
-  };
+  currentUser = { id: payload.sub, name: payload.name, token };
   localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
   onLogin();
+}
+
+// GASとの通信。ログインが無効なら code:'auth' のエラーを投げる
+async function callApi(body, keepalive = false) {
+  const res  = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(body), keepalive });
+  const data = await res.json();
+  if (!data.ok) throw Object.assign(new Error(data.error || '通信に失敗しました'), { code: data.code });
+  return data;
+}
+
+// ログイン画面に戻す。未保存の変更は端末に残り、次のログイン時に保存される
+function requireLogin(message) {
+  clearTimeout(saveTimer);
+  currentUser = null;
+  myData = {}; pending = {}; myDataLoaded = false;
+  localStorage.removeItem(USER_KEY);
+  document.getElementById('logout-btn').style.display = 'none';
+  showLoginScreen();
+  setLoginMessage(message);
 }
 
 function parseJwt(token) {
@@ -458,14 +500,9 @@ function showLoginScreen() {
 
 function logout() {
   if (!confirm('ログアウトしますか？')) return;
-  currentUser = null;
-  myData = {};
-  pending = {}; myDataLoaded = false;
-  localStorage.removeItem(USER_KEY);
-  document.getElementById('login-screen').style.display = '';
-  document.getElementById('main-content').style.display = 'none';
-  document.getElementById('user-badge').style.display = 'none';
-  document.getElementById('logout-btn').style.display = 'none';
+  callApi({ action: 'logout', token: currentUser.token }, true).catch(() => {});
+  window.google?.accounts?.id?.disableAutoSelect();
+  requireLogin('');
 }
 
 // =====================================================
@@ -547,17 +584,19 @@ async function loadMyData() {
 
 async function fetchServerData() {
   setSaveState('saving');
+  const user = currentUser;
   try {
-    const res  = await fetch(`${GAS_URL}?action=load&user=${encodeURIComponent(currentUser.id)}`);
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'load failed');
+    const data = await callApi({ action: 'load', token: user.token });
+    if (currentUser !== user) return; // 待っている間にログアウトした
     myData = Object.assign({}, data.myData || {}, pending); // サーバーの内容 + 未保存の変更
     myDataLoaded = true;
     persistLocal();
     render();
     if (Object.keys(pending).length) scheduleSave(); else setSaveState('saved');
-  } catch {
+  } catch (err) {
+    if (currentUser !== user) return;
     setSaveState('error');
+    if (err.code === 'auth') requireLogin(RELOGIN_MESSAGE);
   }
 }
 
@@ -579,23 +618,25 @@ async function doSave(urgent) {
   if (saving) { resaveRequested = true; return; }
 
   saving = true;
+  const user = currentUser;
   const sent = Object.assign({}, pending);
-  const body = JSON.stringify({ action:'save', user: currentUser.id, data: myData, origin: location.origin });
+  const body = { action: 'save', token: user.token, data: myData };
   try {
-    const res = await fetch(GAS_URL, { method:'POST', body, keepalive: !!urgent && body.length < 60000 });
-    const r   = await res.json();
-    if (!r.ok) throw new Error(r.error || 'save failed');
+    await callApi(body, !!urgent && JSON.stringify(body).length < 60000); // keepalive は64KBまで
+    if (currentUser !== user) return;
     // 送信できた変更だけ未保存リストから外す
     Object.keys(sent).forEach(k => { if (pending[k] === sent[k]) delete pending[k]; });
     persistLocal();
     setSaveState(Object.keys(pending).length ? 'saving' : 'saved');
-  } catch {
+  } catch (err) {
+    if (currentUser !== user) return;
     setSaveState('error');
+    if (err.code === 'auth') { requireLogin(RELOGIN_MESSAGE); return; }
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => doSave(false), 15000); // 15秒後に再試行
   } finally {
     saving = false;
-    if (resaveRequested) { resaveRequested = false; scheduleSave(); }
+    if (resaveRequested) { resaveRequested = false; if (currentUser) scheduleSave(); }
   }
 }
 
@@ -1116,9 +1157,9 @@ document.addEventListener('keydown', e => {
 window.addEventListener('load', async () => {
   const saved = localStorage.getItem(USER_KEY);
   if (saved) {
-    const { id, name } = JSON.parse(saved);
-    currentUser = { id, name };
-    localStorage.setItem(USER_KEY, JSON.stringify(currentUser)); // 以前保存していたメールアドレスを消す
+    const { id, name, token } = JSON.parse(saved);
+    if (!token) { requireLogin(RELOGIN_MESSAGE); return; } // 合鍵を導入する前のログイン
+    currentUser = { id, name, token };
     await onLogin();
   }
   // ログイン済みでなくてもカードだけ先読み（ゲスト向け）
