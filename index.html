@@ -131,8 +131,10 @@ main { max-width:1060px; margin:0 auto; padding:20px 16px; }
 .filter-tags-section { margin-bottom:14px; display:flex; flex-direction:column; gap:10px; }
 .filter-group-label { font-size:.68rem; color:var(--text-muted); margin-bottom:5px; }
 .tags { display:flex; gap:5px; flex-wrap:wrap; }
+.tags-rare  { display:grid; grid-template-columns:repeat(5, minmax(0, 56px)); }
+.tags-chara { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); }
 .ftag {
-  padding:4px 11px; border-radius:20px; font-size:.74rem; cursor:pointer;
+  padding:4px 0; text-align:center; white-space:nowrap; border-radius:20px; font-size:.74rem; cursor:pointer;
   border:1.5px solid var(--border); color:var(--text-muted);
   transition:all .15s; user-select:none; background:var(--surface);
 }
@@ -173,7 +175,7 @@ select.filter-sel { cursor:pointer; }
 .card-chara { font-size:.68rem; color:var(--text-muted); margin-top:2px; }
 .card-meta { display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
 .card-id { font-family:'Rajdhani',sans-serif; font-size:.68rem; color:var(--text-muted); }
-.badge-rare { display:inline-block; padding:1px 7px; border-radius:4px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:.67rem; }
+.badge-rare { display:inline-block; width:38px; padding:1px 0; text-align:center; border-radius:4px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:.67rem; }
 .badge-N  { background:#fff; color:#555; border:2px solid #bbb; font-weight:700; }
 .badge-R  { background:linear-gradient(135deg,#d4a882,#a0673a); color:#fff; border:2px solid #9a5f30; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.3); }
 .badge-SR { background:linear-gradient(135deg,#e8ecef,#a0a8b0,#d8dde2); color:#fff; border:2px solid #a0a8b0; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.3); }
@@ -313,7 +315,7 @@ select.filter-sel { cursor:pointer; }
   <div class="filter-tags-section">
     <div class="filter-group">
       <div class="filter-group-label">レアリティ</div>
-      <div class="tags" id="f-rare-tags">
+      <div class="tags tags-rare" id="f-rare-tags">
         <div class="ftag" data-v="N" onclick="toggleRareTag(this)">N</div>
         <div class="ftag" data-v="R" onclick="toggleRareTag(this)">R</div>
         <div class="ftag" data-v="SR" onclick="toggleRareTag(this)">SR</div>
@@ -323,7 +325,7 @@ select.filter-sel { cursor:pointer; }
     </div>
     <div class="filter-group">
       <div class="filter-group-label">キャラクター</div>
-      <div class="tags" id="f-chara-tags"></div>
+      <div class="tags tags-chara" id="f-chara-tags"></div>
     </div>
   </div>
   <div class="status-tabs">
