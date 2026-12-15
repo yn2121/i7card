@@ -472,7 +472,7 @@ select.filter-sel { cursor:pointer; }
   <div id="card-grid" class="grid"></div>
   <div class="pick-bar">
     <div><b id="pick-count">0</b>枚 選択中</div>
-    <div><button type="button" class="text-btn" onclick="endPick()">やめる</button><button type="button" class="btn btn-primary" id="pick-done-btn" onclick="finishPick()">決定</button></div>
+    <div><button type="button" class="text-btn" onclick="cancelPick()">やめる</button><button type="button" class="btn btn-primary" id="pick-done-btn" onclick="finishPick()">決定</button></div>
   </div>
   <div class="modal-overlay" id="export-modal" onclick="if (event.target === this) closeExportMenu()">
     <div class="modal-box export-box" role="dialog" aria-modal="true" aria-label="画像出力">
@@ -1437,10 +1437,12 @@ function backToExportForm() {
 let pickMode = false;
 let pickedOnly = false;   // 選んだカードだけを表示する
 let filtersBeforePick = null;
+let pickedBefore = null;  // 「やめる」で元に戻すための控え
 
 function startPick() {
   closeExportMenu();
   filtersBeforePick = { rares: [...selectedRares], charas: [...selectedCharas], q: document.getElementById('q').value };
+  pickedBefore = [...picked[exportOpt.type]];
   pickMode = true;
   pickedOnly = false;
   document.body.classList.add('picking');
@@ -1460,6 +1462,13 @@ function endPick() {
   document.getElementById('q').value = filtersBeforePick.q;
   syncFilterTags();
   render();
+}
+
+// 選ぶ前の状態に戻して、画像出力の画面へ戻る
+function cancelPick() {
+  picked[exportOpt.type] = new Set(pickedBefore);
+  endPick();
+  showExportMenu();
 }
 
 function finishPick() {
