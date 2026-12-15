@@ -277,8 +277,22 @@ select.filter-sel { cursor:pointer; }
 .picking .card-top { margin-bottom:0; gap:10px; }
 .picking .card-id { font-size:1rem; line-height:1.2; font-weight:700; color:var(--accent); }
 .picking .card::before { content:''; position:absolute; left:14px; top:50%; width:22px; height:22px; margin-top:-11px; border:2px solid var(--border); border-radius:50%; }
-.picking .card[aria-checked="true"] { outline:2px solid var(--accent); outline-offset:-2px; }
+.picking .card[aria-checked="true"] { background:#d9e5f8; }
 .picking .card[aria-checked="true"]::before { border-color:var(--accent); background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px; }
+
+/* まとめて変更 */
+.list-tools { display:flex; justify-content:space-between; align-items:center; min-height:30px; margin:-6px 0 8px; font-size:.76rem; color:var(--text-muted); }
+.picking .list-tools, .guest .list-tools { display:none; }
+.picking-bulk .status-tabs { display:flex; }
+.card-status { display:inline-block; margin-top:6px; padding:2px 8px; border-radius:6px; font-size:.7rem; white-space:nowrap; }
+.bulk-title { font-weight:700; margin-bottom:16px; padding-right:28px; }
+.bulk-list { display:flex; flex-direction:column; gap:8px; }
+.bulk-btn { min-height:46px; padding:0 16px; border:none; border-radius:8px; font:500 .86rem 'M PLUS 1p',sans-serif; text-align:left; cursor:pointer; }
+.bulk-btn:hover { filter:brightness(.97); }
+.toast { display:none; position:fixed; left:16px; right:16px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:95; max-width:440px; margin:0 auto; padding:6px 6px 6px 16px; min-height:48px; border-radius:10px; background:var(--text); color:#fff; font-size:.82rem; align-items:center; justify-content:space-between; gap:10px; }
+.toast.open { display:flex; }
+.picking .toast { bottom:calc(80px + env(safe-area-inset-bottom)); }
+.toast button { flex-shrink:0; min-height:38px; padding:0 12px; border:none; background:none; color:#b9d0f7; font:700 .82rem 'M PLUS 1p',sans-serif; cursor:pointer; }
 
 /* 出力する画像 */
 .ex-image { position:fixed; left:-9999px; top:0; width:600px; padding:20px 18px 14px; background:#eef2f7; color:#1a2744; line-height:1.4; }
@@ -327,11 +341,11 @@ select.filter-sel { cursor:pointer; }
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%238a7e76' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
   background-repeat:no-repeat; background-position:right 8px center;
 }
-.status-select[data-v="list"]   { background-color:#fde6e6; color:#991b1b; }
-.status-select[data-v="awake"]  { background-color:#feeadb; color:#9a3412; }
-.status-select[data-v="bench"]  { background-color:#fdf1c7; color:#92400e; }
-.status-select[data-v="viewed"] { background-color:#e1edfc; color:#1e40af; }
-.status-select[data-v="unseen"] { background-color:#edf0f4; color:#566072; }
+[data-v="list"]:is(.status-select, .bulk-btn, .card-status)   { background-color:#fde6e6; color:#991b1b; }
+[data-v="awake"]:is(.status-select, .bulk-btn, .card-status)  { background-color:#feeadb; color:#9a3412; }
+[data-v="bench"]:is(.status-select, .bulk-btn, .card-status)  { background-color:#fdf1c7; color:#92400e; }
+[data-v="viewed"]:is(.status-select, .bulk-btn, .card-status) { background-color:#e1edfc; color:#1e40af; }
+[data-v="unseen"]:is(.status-select, .bulk-btn, .card-status) { background-color:#edf0f4; color:#566072; }
 
 /* スキルLv */
 .skill-lv-wrap { display:flex; align-items:center; justify-content:space-between; margin-top:7px; padding-top:7px; border-top:1px solid var(--border); }
@@ -484,6 +498,10 @@ select.filter-sel { cursor:pointer; }
     <div class="stab" data-s="viewed" onclick="setTab(this)">未所持閲覧済 <span class="cnt-badge" id="cnt-viewed">0</span></div>
     <div class="stab" data-s="unseen" onclick="setTab(this)">未所持未閲覧 <span class="cnt-badge" id="cnt-unseen">0</span></div>
   </div>
+  <div class="list-tools" id="list-tools">
+    <span id="list-count"></span>
+    <button type="button" class="text-btn" onclick="startBulk()">まとめて変更</button>
+  </div>
   <div class="pick-tools">
     <span id="pick-range"></span>
     <button type="button" class="text-btn" id="pick-only-btn" onclick="togglePickedOnly()"></button>
@@ -492,7 +510,15 @@ select.filter-sel { cursor:pointer; }
   <div id="card-grid" class="grid"></div>
   <div class="pick-bar">
     <div><b id="pick-count">0</b>枚 選択中</div>
-    <div><button type="button" class="text-btn" onclick="cancelPick()">やめる</button><button type="button" class="btn btn-primary" id="pick-done-btn" onclick="finishPick()">決定</button></div>
+    <div><button type="button" class="text-btn" id="pick-cancel-btn" onclick="cancelPick()">やめる</button><button type="button" class="btn btn-primary" id="pick-done-btn" onclick="finishPick()">決定</button></div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-overlay" id="bulk-modal" onclick="if (event.target === this) closeBulkMenu()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="bulk-title">
+      <button class="modal-close" aria-label="閉じる" onclick="closeBulkMenu()">✕</button>
+      <div class="bulk-title" id="bulk-title"></div>
+      <div class="bulk-list" id="bulk-list"></div>
+    </div>
   </div>
   <div class="modal-overlay" id="export-modal" onclick="if (event.target === this) closeExportMenu()">
     <div class="modal-box export-box" role="dialog" aria-modal="true" aria-label="画像出力">
@@ -631,6 +657,7 @@ function requireLogin(message) {
   endPick();
   closeExportMenu();
   setSaveState('');
+  closeBulkMenu(); hideToast();
   picked.lend.clear(); picked.borrow.clear();
   currentUser = null;
   myData = {}; pending = {}; myDataLoaded = false; myDataReady = false; myDataError = false;
@@ -779,9 +806,11 @@ function persistLocal() {
 }
 
 // 値の変更は必ずここを通す（未保存の変更を pending に記録して保存予約）
-function setMy(key, value) {
-  myData[key] = value;
-  pending[key] = value;
+function setMy(key, value) { setMyAll([[key, value]]); }
+
+function setMyAll(entries) {
+  if (!entries.length) return;
+  entries.forEach(([key, value]) => { myData[key] = value; pending[key] = value; });
   changeCount++;
   persistLocal();
   scheduleSave();
@@ -968,7 +997,8 @@ function matchesFilter(c) {
 
 function getFiltered() {
   const isShown = c => {
-    if (pickMode) return isExportable(c) && (pickedOnly ? picked[exportOpt.type].has(c.id) : matchesFilter(c));
+    if (pickMode && pickedOnly) return isPickable(c) && pickSet().has(c.id);
+    if (pickMode === 'export') return isExportable(c) && matchesFilter(c);
     return (!activeTab || (myData[c.id] || 'unseen') === activeTab) && matchesFilter(c);
   };
   return masterCards.filter(isShown)
@@ -1034,6 +1064,7 @@ function selectTab(s) {
 }
 
 function setTab(el) {
+  pickedOnly = false;
   selectTab(el.dataset.s);
   render();
 }
@@ -1059,7 +1090,7 @@ function appendCards(from, to) {
     if (pickMode) {
       el.tabIndex = 0;
       el.setAttribute('role', 'checkbox');
-      el.setAttribute('aria-checked', picked[exportOpt.type].has(cd.id));
+      el.setAttribute('aria-checked', pickSet().has(cd.id));
     }
     frag.appendChild(el);
   }
@@ -1091,6 +1122,7 @@ function buildCardHTML(c) {
       <div>
         <div class="card-name">${esc(c.name)}</div>
         <div class="card-chara">${esc(c.chara)}</div>
+        ${pickMode === 'bulk' && (!activeTab || pickedOnly) ? `<span class="card-status" data-v="${status}">${STATUS_LABELS[status]}</span>` : ''}
       </div>
       <div class="card-meta">
         <span class="badge-rare badge-${c.rarity}">${c.rarity}</span>
@@ -1142,6 +1174,7 @@ function render() {
   updateCounts(); updateProgress(); updateFilterSummary();
   filteredList = getFiltered();
   updatePickBar();
+  updateListTools();
   renderedCount = 0;
   const grid = document.getElementById('card-grid');
   grid.innerHTML = '';
@@ -1175,6 +1208,11 @@ function changeStatus(id, sel) {
   dropTimer = setTimeout(dropMovedCards, 2000);
 }
 
+function updateListTools() {
+  document.body.classList.toggle('guest', !currentUser);
+  document.getElementById('list-count').textContent = `${filteredList.length}枚を表示中`;
+}
+
 // 今の表示条件から外れたカードだけを取り除く（見ている位置は変えない）
 function dropMovedCards() {
   const grid  = document.getElementById('card-grid');
@@ -1194,6 +1232,7 @@ function dropMovedCards() {
   filteredList  = next;
   renderedCount = stay.length;
   updatePickBar();
+  updateListTools();
   setupInfiniteScroll(); // 減った分を続きから補充する
 }
 
@@ -1303,7 +1342,7 @@ const EXPORT_TYPES = {
 };
 const X_MAX_IMAGES = 20; // Xの1投稿に付けられる枚数
 const exportOpt = { type: 'lend', range: 'all', style: 'card' };
-const picked    = { lend: new Set(), borrow: new Set() };
+const picked    = { lend: new Set(), borrow: new Set(), bulk: new Set() };
 let exportFiles = [];   // { name, url, file }
 let exportRunId = 0;    // 途中で閉じたときに作成を止めるための番号
 
@@ -1320,7 +1359,8 @@ function getExportCards() {
 }
 
 function showExportMenu() {
-  if (pickMode) { finishPick(); return; }
+  if (pickMode === 'export') { finishPick(); return; }
+  endPick();
   clearExportFiles();
   updateExportMenu();
   document.getElementById('export-modal').classList.add('open');
@@ -1356,7 +1396,7 @@ function updateExportMenu() {
     count.textContent = 'まだ選んでいません';
     note.textContent  = 'IDの入力や絞り込みで選べます';
     button.textContent = 'カードを選ぶ';
-    button.onclick = startPick;
+    button.onclick = () => startPick();
   } else if (!cards.length) {
     count.textContent = '対象のカードがありません';
     note.textContent  = '';
@@ -1543,19 +1583,29 @@ function backToExportForm() {
 
 // ---------- カードを選ぶ ----------
 
-let pickMode = false;
+let pickMode = false;     // 'export'（画像に出すカード） / 'bulk'（まとめて変更するカード）
 let pickedOnly = false;   // 選んだカードだけを表示する
 let filtersBeforePick = null;
 let pickedBefore = null;  // 「やめる」で元に戻すための控え
 
-function startPick() {
+const pickSet    = () => picked[pickMode === 'bulk' ? 'bulk' : exportOpt.type];
+const isPickable = c => pickMode === 'bulk' || isExportable(c);
+
+function startPick(mode = 'export') {
   closeExportMenu();
-  filtersBeforePick = { rares: [...selectedRares], charas: [...selectedCharas], q: document.getElementById('q').value };
-  pickedBefore = [...picked[exportOpt.type]];
-  pickMode = true;
+  hideToast();
+  clearTimeout(dropTimer);
+  filtersBeforePick = { tab: activeTab, rares: [...selectedRares], charas: [...selectedCharas], q: document.getElementById('q').value };
+  pickMode = mode;
   pickedOnly = false;
+  const isBulk = mode === 'bulk';
+  if (isBulk) picked.bulk.clear();
+  pickedBefore = [...pickSet()];
   document.body.classList.add('picking');
-  document.getElementById('pick-title').textContent = `${EXPORT_TYPES[exportOpt.type].label}を選ぶ`;
+  document.body.classList.toggle('picking-bulk', isBulk);
+  document.getElementById('pick-title').textContent = isBulk ? 'まとめて変更するカードを選ぶ' : `${EXPORT_TYPES[exportOpt.type].label}を選ぶ`;
+  document.getElementById('pick-cancel-btn').textContent = isBulk ? '終わる' : 'やめる';
+  document.getElementById('pick-done-btn').textContent = isBulk ? '状態を変える' : '決定';
   document.getElementById('pick-ids').value = '';
   document.getElementById('pick-message').textContent = '';
   render();
@@ -1565,7 +1615,9 @@ function startPick() {
 function endPick() {
   if (!pickMode) return;
   pickMode = false;
-  document.body.classList.remove('picking');
+  pickedOnly = false;
+  document.body.classList.remove('picking', 'picking-bulk');
+  selectTab(filtersBeforePick.tab);
   selectedRares  = new Set(filtersBeforePick.rares);
   selectedCharas = new Set(filtersBeforePick.charas);
   document.getElementById('q').value = filtersBeforePick.q;
@@ -1573,33 +1625,35 @@ function endPick() {
   render();
 }
 
-// 選ぶ前の状態に戻して、画像出力の画面へ戻る
+// 選ぶ前の状態に戻す。画像出力なら、その画面へ戻る
 function cancelPick() {
+  if (pickMode === 'bulk') { endPick(); window.scrollTo(0, 0); return; }
   picked[exportOpt.type] = new Set(pickedBefore);
   endPick();
   showExportMenu();
 }
 
 function finishPick() {
+  if (pickMode === 'bulk') { showBulkMenu(); return; }
   endPick();
   exportOpt.range = 'pick';
   showExportMenu();
 }
 
 function pickByIds() {
-  const { label } = EXPORT_TYPES[exportOpt.type];
+  const notFound = pickMode === 'bulk' ? 'は見つかりません。' : `は${EXPORT_TYPES[exportOpt.type].label}にありません。`;
   const ids = parseIds(document.getElementById('pick-ids').value);
   const message = document.getElementById('pick-message');
   if (!ids.length) { message.textContent = 'IDを数字で入力してください'; return; }
 
   const byId = new Map(masterCards.map(c => [Number(c.id), c]));
-  const missing = ids.filter(id => !byId.has(id) || !isExportable(byId.get(id)));
+  const missing = ids.filter(id => !byId.has(id) || !isPickable(byId.get(id)));
   const found   = ids.filter(id => !missing.includes(id));
-  found.forEach(id => picked[exportOpt.type].add(byId.get(id).id));
+  found.forEach(id => pickSet().add(byId.get(id).id));
 
   message.textContent = [
     found.length && `${found.length}枚選びました。`,
-    missing.length && `${missing.join('、')} は${label}にありません。`,
+    missing.length && `${missing.join('、')} ${notFound}`,
   ].filter(Boolean).join('');
   if (found.length) {
     document.getElementById('pick-ids').value = '';
@@ -1609,7 +1663,7 @@ function pickByIds() {
 }
 
 function togglePick(id) {
-  const set = picked[exportOpt.type];
+  const set = pickSet();
   if (!set.delete(id)) set.add(id);
   const el = document.querySelector(`.card[data-card-id="${id}"]`);
   if (el) el.setAttribute('aria-checked', set.has(id));
@@ -1617,7 +1671,7 @@ function togglePick(id) {
 }
 
 function togglePickAll() {
-  const set = picked[exportOpt.type];
+  const set = pickSet();
   const all = filteredList.every(c => set.has(c.id));
   filteredList.forEach(c => all ? set.delete(c.id) : set.add(c.id));
   document.querySelectorAll('#card-grid .card').forEach(el => el.setAttribute('aria-checked', !all));
@@ -1631,18 +1685,77 @@ function togglePickedOnly() {
 
 function updatePickBar() {
   if (!pickMode) return;
-  const set = picked[exportOpt.type];
-  const count = masterCards.filter(c => set.has(c.id) && isExportable(c)).length;
+  const set = pickSet();
+  const count = masterCards.filter(c => set.has(c.id) && isPickable(c)).length;
   const all = filteredList.length > 0 && filteredList.every(c => set.has(c.id));
   document.getElementById('pick-count').textContent = count;
   document.getElementById('pick-done-btn').disabled = !count;
   document.getElementById('pick-range').textContent = pickedOnly ? `選んだカード ${filteredList.length}枚` : `${filteredList.length}枚を表示中`;
   // 何も絞り込んでいないときの「まとめて選ぶ」は範囲「すべて」と同じなので出さない
-  const isNarrowed = pickedOnly || getFilterNames().length > 0 || document.getElementById('q').value.trim() !== '';
+  const isNarrowed = pickMode === 'bulk' || pickedOnly || getFilterNames().length > 0 || document.getElementById('q').value.trim() !== '';
   document.getElementById('pick-all-btn').textContent = `この${filteredList.length}枚をまとめて${all ? '外す' : '選ぶ'}`;
   document.getElementById('pick-all-btn').style.display = filteredList.length && isNarrowed ? '' : 'none';
   document.getElementById('pick-only-btn').textContent = pickedOnly ? '一覧に戻る' : '選んだカードを見る';
   document.getElementById('pick-only-btn').style.display = count || pickedOnly ? '' : 'none';
+}
+
+// ---------- まとめて変更 ----------
+
+let bulkUndo = null;   // 「元に戻す」用：{ to, before: [[id, 前の状態], …] }
+let toastTimer = null;
+
+function startBulk() {
+  if (!currentUser) { showLoginScreen(); return; }
+  startPick('bulk');
+}
+
+function showBulkMenu() {
+  if (!picked.bulk.size) return;
+  document.getElementById('bulk-title').textContent = `${picked.bulk.size}枚をどの状態にしますか？`;
+  document.getElementById('bulk-list').innerHTML = Object.entries(STATUS_LABELS)
+    .map(([v, label]) => `<button type="button" class="bulk-btn" data-v="${v}" onclick="applyBulk('${v}')">${label}</button>`).join('');
+  document.getElementById('bulk-modal').classList.add('open');
+}
+
+function closeBulkMenu() {
+  document.getElementById('bulk-modal').classList.remove('open');
+}
+
+function applyBulk(to) {
+  const before = [...picked.bulk].map(id => [id, myData[id] || 'unseen']).filter(([, from]) => from !== to);
+  closeBulkMenu();
+  picked.bulk.clear();
+  pickedOnly = false;
+  document.getElementById('pick-message').textContent = '';
+  setMyAll(before.map(([id]) => [id, to]));
+  bulkUndo = before.length ? { to, before } : null;
+  renderInPlace();
+  showToast(before.length ? `${before.length}枚を「${STATUS_LABELS[to]}」にしました` : `もう「${STATUS_LABELS[to]}」になっています`, before.length > 0);
+}
+
+// そのあと1枚ずつ変えたカードは、そのまま残す
+function undoBulk() {
+  if (!bulkUndo) return;
+  const { to, before } = bulkUndo;
+  const back = before.filter(([id]) => myData[id] === to);
+  bulkUndo = null;
+  setMyAll(back);
+  renderInPlace();
+  showToast(`${back.length}枚を元に戻しました`);
+}
+
+function showToast(text, canUndo = false) {
+  const el = document.getElementById('toast');
+  el.innerHTML = `<span>${esc(text)}</span>${canUndo ? '<button type="button" onclick="undoBulk()">元に戻す</button>' : ''}`;
+  el.classList.add('open');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, canUndo ? 20000 : 4000);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  document.getElementById('toast').classList.remove('open');
+  bulkUndo = null;
 }
 
 // 選ぶ画面では、カードのどこを押しても選択になる
