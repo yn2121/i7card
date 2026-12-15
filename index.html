@@ -23,7 +23,7 @@
 <style>
 :root {
   --bg:#eef2f7; --surface:#fff; --surface2:#e3eaf4; --border:#c5d3e8;
-  --accent:#2a5298; --text:#1a2744; --text-muted:#6b7fa8;
+  --accent:#2a5298; --text:#1a2744; --text-muted:#586b94;
   --rN:#888; --rR:#a0673a; --rSR:#a0a8b0; --rSSR:#c9a84c; --rUR:#4ab8e8;
   --s-list:#e57373; --s-awake:#f0956a; --s-bench:#e8b84b; --s-viewed:#64a8e8; --s-unseen:#75828f;
 }
@@ -125,7 +125,7 @@ main { max-width:1060px; margin:0 auto; padding:20px 16px; }
 .login-screen .login-note { font-size:.72rem; margin:16px 0 8px; }
 .login-screen .login-message { color:var(--accent); font-weight:500; margin:-12px 0 16px; }
 .login-message:empty { display:none; }
-#login-message { text-wrap:balance; }
+#login-message, #google-btn-fallback, #google-btn-fallback p { text-wrap:balance; word-break:auto-phrase; }
 @media(max-width:600px){
   .login-screen { margin:24px 16px; padding:32px 20px; }
   .login-screen .logo-big { font-size:1.9rem; letter-spacing:.08em; }
