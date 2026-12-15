@@ -700,6 +700,13 @@ const UNITS = [
 ];
 const MAIN_CHARAS = UNITS.flatMap(u => u.members);
 
+// ユニットのメンバー＋ユニット名のカード（シートの表記は「ŹOOĻ」「ZOOL」のどちらでもよい）
+function getUnitCharas(unit) {
+  const plain = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const unitCard = masterCards.find(c => plain(c.chara) === plain(unit.name));
+  return unitCard ? [...unit.members, unitCard.chara] : unit.members;
+}
+
 function buildCharaFilter() {
   const all    = [...new Set(masterCards.map(c => c.chara))].filter(Boolean);
   const others = all.filter(ch => !MAIN_CHARAS.includes(ch)); // ユニット名のカードや候補生など
@@ -714,7 +721,7 @@ function buildCharaFilter() {
   };
 
   document.getElementById('f-unit-tags').replaceChildren(
-    ...UNITS.map(u => makeTag(u.name, u.members, 'ftag-unit')));
+    ...UNITS.map(u => makeTag(u.name, getUnitCharas(u), 'ftag-unit')));
   document.getElementById('f-chara-tags').replaceChildren(
     ...MAIN_CHARAS.map(ch => makeTag(ch, [ch])),
     ...(others.length ? [makeTag('その他', others, 'ftag-other')] : []));
@@ -760,8 +767,16 @@ function toggleRareTag(el) {
 }
 
 function updateFilterSummary() {
-  const charas = MAIN_CHARAS.filter(ch => selectedCharas.has(ch));
-  if ([...selectedCharas].some(ch => !MAIN_CHARAS.includes(ch))) charas.push('その他');
+  const rest   = new Set(selectedCharas);
+  const charas = [];
+  UNITS.forEach(u => {
+    const unitCharas = getUnitCharas(u);
+    if (!unitCharas.every(ch => rest.has(ch))) return;
+    charas.push(u.name);
+    unitCharas.forEach(ch => rest.delete(ch));
+  });
+  charas.push(...MAIN_CHARAS.filter(ch => rest.has(ch)));
+  if ([...rest].some(ch => !MAIN_CHARAS.includes(ch))) charas.push('その他');
   const rares = Object.keys(RARITY_COLORS).filter(r => selectedRares.has(r));
   const names = [...rares, ...charas];
   document.getElementById('filter-summary').classList.toggle('has-filter', names.length > 0);
