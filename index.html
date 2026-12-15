@@ -388,6 +388,8 @@ let myData      = {};
 let myDataLoaded = false;  // サーバーから読み込み成功するまで保存しない
 let pending     = {};     // 未保存の変更 { key: value }
 let saving = false, resaveRequested = false;
+let changeCount = 0;      // 変更した回数（通信中に変更があったかの判定用）
+let lastSyncAt  = 0;
 let activeTab   = 'list';
 let currentUser = null;
 let saveTimer   = null;
@@ -564,6 +566,7 @@ function persistLocal() {
 function setMy(key, value) {
   myData[key] = value;
   pending[key] = value;
+  changeCount++;
   persistLocal();
   scheduleSave();
 }
@@ -583,21 +586,40 @@ async function loadMyData() {
 }
 
 async function fetchServerData() {
-  setSaveState('saving');
   const user = currentUser;
+  const countAtStart = changeCount;
+  const isRefresh = myDataLoaded; // 読み込み済みなら、他の端末の変更を取り込むだけ
+  if (!isRefresh) setSaveState('saving');
   try {
     const data = await callApi({ action: 'load', token: user.token });
     if (currentUser !== user) return; // 待っている間にログアウトした
-    myData = Object.assign({}, data.myData || {}, pending); // サーバーの内容 + 未保存の変更
+    lastSyncAt = Date.now();
+    if (isRefresh && countAtStart !== changeCount) return; // 通信中に変更したので、古い内容で戻さない
+    const latest  = Object.assign({}, data.myData || {}, pending); // サーバーの内容 + 未保存の変更
+    const changed = !isSameData(myData, latest);
+    myData = latest;
     myDataLoaded = true;
     persistLocal();
-    render();
+    if (changed) renderInPlace();
     if (Object.keys(pending).length) scheduleSave(); else setSaveState('saved');
   } catch (err) {
     if (currentUser !== user) return;
-    setSaveState('error');
-    if (err.code === 'auth') requireLogin(RELOGIN_MESSAGE);
+    if (err.code === 'auth') { requireLogin(RELOGIN_MESSAGE); return; }
+    if (!isRefresh) setSaveState('error');
   }
+}
+
+function isSameData(a, b) {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => a[k] === b[k]);
+}
+
+// 見ている位置を保ったまま描き直す
+function renderInPlace() {
+  const count = renderedCount, y = window.scrollY;
+  render();
+  if (renderedCount < count) appendCards(renderedCount, count);
+  window.scrollTo(0, y);
 }
 
 // =====================================================
@@ -620,7 +642,7 @@ async function doSave(urgent) {
   saving = true;
   const user = currentUser;
   const sent = Object.assign({}, pending);
-  const body = { action: 'save', token: user.token, data: myData };
+  const body = { action: 'patch', token: user.token, data: sent }; // 変更した分だけ送る
   try {
     await callApi(body, !!urgent && JSON.stringify(body).length < 60000); // keepalive は64KBまで
     if (currentUser !== user) return;
@@ -1166,9 +1188,11 @@ window.addEventListener('load', async () => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (!currentUser || !Object.keys(pending).length) return;
-  if (document.visibilityState === 'hidden') doSave(true);
-  else scheduleSave();
+  if (!currentUser) return;
+  const hasPending = Object.keys(pending).length > 0;
+  if (document.visibilityState === 'hidden') { if (hasPending) doSave(true); }
+  else if (hasPending) scheduleSave();
+  else if (myDataLoaded && !saving && Date.now() - lastSyncAt > 10000) fetchServerData(); // 他の端末の変更を取り込む
 });
 window.addEventListener('pagehide', () => {
   if (currentUser && Object.keys(pending).length) doSave(true);
