@@ -114,19 +114,23 @@ main { max-width:1060px; margin:0 auto; padding:20px 16px; }
 /* ログイン画面 */
 .login-screen {
   max-width:420px; margin:80px auto; background:var(--surface);
-  border:1.5px solid var(--border); border-radius:14px; padding:40px;
-  text-align:center; box-shadow:0 4px 24px rgba(0,0,0,.07);
+  border-radius:14px; padding:40px; text-align:center;
 }
 .login-screen .logo-big { font-family:'Rajdhani',sans-serif; font-size:2.2rem; font-weight:700; color:var(--accent); letter-spacing:.15em; margin-bottom:6px; }
 .login-screen p { font-size:.83rem; color:var(--text-muted); margin-bottom:28px; line-height:1.7; }
 .login-divider { font-size:.7rem; color:var(--text-muted); margin:16px 0; }
-.privacy-note { font-size:.72rem; color:var(--text-muted); line-height:1.7; background:#f0f4fb; border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-bottom:16px; text-align:left; }
+.privacy-note { font-size:.72rem; color:var(--text-muted); line-height:1.7; background:#f0f4fb; border-radius:8px; padding:12px 14px; margin-bottom:16px; text-align:left; }
 .privacy-note a { color:var(--accent); text-decoration:none; }
 .privacy-note a:hover { text-decoration:underline; }
 .login-screen .login-note { font-size:.72rem; margin:16px 0 8px; }
 .login-screen .login-message { color:var(--accent); font-weight:500; margin:-12px 0 16px; }
 .login-message:empty { display:none; }
-.btn-guest { width:100%; justify-content:center; color:var(--text-muted); font-size:.82rem; }
+#login-message { text-wrap:balance; }
+@media(max-width:600px){
+  .login-screen { margin:24px 16px; padding:32px 20px; }
+  .login-screen .logo-big { font-size:1.9rem; letter-spacing:.08em; }
+}
+.btn-guest { min-height:44px; width:100%; justify-content:center; color:var(--text-muted); font-size:.82rem; }
 
 /* プログレス */
 .progress-section { background:var(--surface); border-radius:10px; padding:16px 20px; margin-bottom:18px; }
@@ -190,11 +194,12 @@ select.filter-sel { cursor:pointer; }
 .stab { padding:5px 13px; border-radius:20px; font-size:.73rem; cursor:pointer; border:1.5px solid var(--border); color:var(--text-muted); transition:all .15s; user-select:none; }
 .stab.active { color:#fff; font-weight:600; }
 .stab[data-s=""].active        { background:var(--accent); border-color:var(--accent); }
-.stab[data-s="list"].active    { background:var(--s-list);   border-color:var(--s-list); }
-.stab[data-s="awake"].active   { background:var(--s-awake);  border-color:var(--s-awake); }
-.stab[data-s="bench"].active   { background:var(--s-bench);  border-color:var(--s-bench); }
-.stab[data-s="viewed"].active  { background:var(--s-viewed); border-color:var(--s-viewed); }
-.stab[data-s="unseen"].active  { background:var(--s-unseen); border-color:var(--s-unseen); }
+.stab[data-s="list"].active    { background:#c94a4a; border-color:#c94a4a; }
+.stab[data-s="awake"].active   { background:#b8561f; border-color:#b8561f; }
+.stab[data-s="bench"].active   { background:#8f6a0a; border-color:#8f6a0a; }
+.stab[data-s="viewed"].active  { background:#2c74b8; border-color:#2c74b8; }
+.stab[data-s="unseen"].active  { background:#5f6b78; border-color:#5f6b78; }
+.stab.active .cnt-badge { background:rgba(255,255,255,.22); }
 .cnt-badge { background:rgba(0,0,0,.1); border-radius:10px; padding:0 5px; font-size:.65rem; font-family:'Rajdhani',sans-serif; }
 
 /* グリッド */
@@ -344,16 +349,34 @@ select.filter-sel { cursor:pointer; }
 .lv-val { font-family:'Rajdhani',sans-serif; font-size:.9rem; font-weight:700; color:var(--accent); min-width:20px; text-align:center; }
 .lv-max { font-size:.65rem; color:var(--text-muted); }
 
+/* 指で押す画面では、ボタンを押しやすい大きさにする */
+@media(max-width:600px), (pointer:coarse){
+  .toolbar .search, .pick-form .search, .pick-form .btn { height:42px; }
+  .toolbar .btn-sm { height:38px; padding:0 12px; }
+  .ftag { display:flex; align-items:center; justify-content:center; min-height:36px; padding:0; }
+  .stab { display:flex; align-items:center; gap:5px; min-height:36px; padding:0 13px; }
+  .status-select { min-height:40px; font-size:.8rem; }
+  .lv-stepper { gap:8px; }
+  .lv-btn { position:relative; width:34px; height:34px; font-size:1rem; }
+  .lv-btn::after { content:''; position:absolute; inset:-5px; } /* 見た目より少し広く反応させる */
+  .lv-val { font-size:1.05rem; }
+  .awaken-link { width:fit-content; padding:6px 12px 6px 0; margin:-2px 0 4px; }
+  .text-btn { min-height:36px; }
+}
+
 /* 保存インジケーター */
 .save-indicator { font-size:.68rem; color:var(--text-muted); display:flex; align-items:center; gap:4px; }
 .save-dot { width:6px; height:6px; border-radius:50%; background:#d1d5db; }
+.save-dot:not(.saving, .saved, .error) { display:none; }
 .save-dot.saving { background:#f59e0b; animation:pulse .6s infinite; }
 .save-dot.saved  { background:#10b981; }
 .save-dot.error  { background:#ef4444; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
 .empty { grid-column:1/-1; text-align:center; padding:48px 20px; color:var(--text-muted); }
-.empty .icon { font-size:2.4rem; margin-bottom:10px; }
+.empty-sub { font-size:.82rem; margin-top:6px; }
+.empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:18px; }
+.empty-actions .btn { min-height:42px; }
 .loading { text-align:center; padding:60px 20px; color:var(--text-muted); }
 .spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 16px; }
 @keyframes spin { to{transform:rotate(360deg)} }
@@ -516,6 +539,11 @@ select.filter-sel { cursor:pointer; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <script>
+// iPhoneは16px未満の入力欄を押すと画面を拡大するため、それを止める（指での拡大は引き続きできる）
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+  document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
+}
+
 // =====================================================
 // 設定
 // =====================================================
@@ -606,6 +634,7 @@ function requireLogin(message) {
   clearTimeout(saveTimer);
   endPick();
   closeExportMenu();
+  setSaveState('');
   picked.lend.clear(); picked.borrow.clear();
   currentUser = null;
   myData = {}; pending = {}; myDataLoaded = false; myDataReady = false; myDataError = false;
@@ -724,6 +753,27 @@ function restoreCards() {
 
 function loadingHTML(text) {
   return `<div class="loading"><div class="spinner"></div>${text}</div>`;
+}
+
+// 見つからないときは、次にできることを出す
+function emptyHTML() {
+  const button = (label, action, cls = '') => `<button type="button" class="btn ${cls}" onclick="${action}">${label}</button>`;
+  if (pickMode && pickedOnly) return '<div class="empty"><p>まだ選んでいません</p></div>';
+  const hasFilter = getFilterNames().length > 0 || document.getElementById('q').value.trim() !== '';
+  const elsewhere = pickMode || !activeTab ? 0 : masterCards.filter(matchesFilter).length;
+  return `<div class="empty">
+    <p>${hasFilter || !activeTab || pickMode ? 'カードが見つかりません' : 'この状態のカードはまだありません'}</p>
+    ${elsewhere && hasFilter ? `<p class="empty-sub">ほかの状態なら${elsewhere}枚あります</p>` : ''}
+    <div class="empty-actions">
+      ${elsewhere && hasFilter ? button('「すべて」で見る', "selectTab(''); render()", 'btn-primary') : ''}
+      ${hasFilter ? button('検索と絞り込みを解除', 'clearSearch()') : ''}
+    </div>
+  </div>`;
+}
+
+function clearSearch() {
+  document.getElementById('q').value = '';
+  clearFilters();
 }
 
 function messageHTML(text, retry) {
@@ -1119,8 +1169,7 @@ function render() {
   if (problem) { grid.innerHTML = problem; return; }
 
   if (!filteredList.length) {
-    initIcons();
-    grid.innerHTML = `<div class="empty"><i data-lucide="layout-grid" style="width:40px;height:40px;stroke:#c5d3e8;margin-bottom:10px"></i><p>カードが見つかりません</p></div>`;
+    grid.innerHTML = emptyHTML();
     return;
   }
 
