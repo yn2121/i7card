@@ -56,10 +56,12 @@ main { max-width:700px; margin:0 auto; padding:28px 16px; }
 .section-body a { color:var(--accent); text-decoration:none; }
 .section-body a:hover { text-decoration:underline; }
 
+.section { scroll-margin-top:80px; }
+.contact-links { display:flex; flex-wrap:wrap; gap:10px; }
 .contact-link {
   display:inline-flex; align-items:center; gap:8px;
   background:var(--surface2);
-  border-radius:8px; padding:10px 16px; text-decoration:none;
+  border-radius:8px; padding:0 18px; min-height:44px; text-decoration:none;
   color:var(--text); font-size:.85rem; font-weight:500;
   transition:all .15s; margin-top:8px;
 }
@@ -97,7 +99,7 @@ footer {
       <p>本サイトはカードの所持状況を管理するツールであり、ゲームの機能を再現するものではありません。</p>
       <p>カード情報は手動で更新しているため、最新情報の反映が遅れる場合があります。正確な情報はゲーム公式サイトをご確認ください。</p>
       <div class="warning-box">
-        情報の更新が遅かったり、誤りがある場合はXにてご連絡いただけると助かります！できる限り対応します。
+        情報の更新が遅かったり、誤りがある場合は<a href="#contact">お問い合わせ</a>から教えていただけると助かります！できる限り対応します。
       </div>
     </div>
   </div>
@@ -149,13 +151,16 @@ footer {
   </div>
 
   <!-- お問い合わせ -->
-  <div class="section">
+  <div class="section" id="contact">
     <div class="section-title">お問い合わせ</div>
     <div class="section-body">
-      <p>カード情報の誤り・ご要望・その他お気軽にどうぞ！</p>
-      <a href="https://x.com/sy_yss2" target="_blank" class="contact-link">
-        <span class="x-icon">𝕏</span> @sy_yss2
-      </a>
+      <p>カードの間違いやご要望など、お気軽にどうぞ！</p>
+      <div class="contact-links">
+        <a href="https://wavebox.me/wave/90t201s6xa0sfidj/" target="_blank" rel="noopener" class="contact-link">Wavebox</a>
+        <a href="https://x.com/sy_yss2" target="_blank" rel="noopener" class="contact-link">
+          <span class="x-icon">𝕏</span> @sy_yss2
+        </a>
+      </div>
     </div>
   </div>
 
