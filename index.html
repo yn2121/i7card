@@ -484,7 +484,7 @@ select.filter-sel { cursor:pointer; }
         <div class="seg-label">範囲</div>
         <div class="seg"><button type="button" data-opt="range" data-value="all" onclick="setExportOpt('range','all')">すべて</button><button type="button" data-opt="range" data-value="pick" onclick="setExportOpt('range','pick')">選ぶ</button></div>
         <div class="seg-label">見た目</div>
-        <div class="seg"><button type="button" data-opt="style" data-value="card" onclick="setExportOpt('style','card')">カード</button><button type="button" data-opt="style" data-value="group" onclick="setExportOpt('style','group')">名前でまとめる</button></div>
+        <div class="seg"><button type="button" data-opt="style" data-value="card" onclick="setExportOpt('style','card')">カード</button><button type="button" data-opt="style" data-value="group" onclick="setExportOpt('style','group')">衣装名でまとめる</button></div>
         <div class="export-foot">
           <div><div id="export-count"></div><div id="export-note"></div>
             <button type="button" class="text-btn" id="export-pick-btn" onclick="startPick()">選び直す</button></div>
@@ -1257,7 +1257,7 @@ function updateExportMenu() {
     note.textContent  = '';
     if (images > X_MAX_IMAGES) {
       const grouped = paginate(cards, 'group').length;
-      note.textContent = `Xの1投稿は${X_MAX_IMAGES}枚までです` + (grouped < images ? `。「名前でまとめる」なら${grouped}枚になります` : '');
+      note.textContent = `Xの1投稿は${X_MAX_IMAGES}枚までです` + (grouped < images ? `。「衣装名でまとめる」なら${grouped}枚になります` : '');
     }
   }
 }
