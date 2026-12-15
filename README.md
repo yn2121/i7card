@@ -182,4 +182,4 @@ const MAIN_CHARAS = [
 - 左ボーダー装飾・絵文字は使わない（AI感が出るため）
 - `about.html` のデザインを基準に `howto.html` も統一
 - タイトルタグ: `【非公式】アイドリッシュセブンカード管理ツール | i7card manager`
-- ロゴ表示: `i7card manager`（変更しない）
+- ロゴ表示: `i7card manager`（変更しない）。下に小さく「非公式ファンツール」を添える

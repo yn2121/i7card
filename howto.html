@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>【非公式】i7card manager — 使い方</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -15,12 +17,12 @@ body { background:var(--bg); color:var(--text); font-family:'M PLUS 1p',sans-ser
 
 header {
   background:var(--surface); border-bottom:2px solid var(--accent);
-  min-height:50px; padding:4px 16px; gap:12px; display:flex; align-items:center; justify-content:space-between;
+  min-height:54px; padding:4px 16px; gap:12px; display:flex; align-items:center; justify-content:space-between;
   box-shadow:0 2px 12px rgba(42,82,152,.10);
 }
-.unofficial { font-size:.72rem; background:#e8eef8; color:var(--accent); border:1px solid var(--border); border-radius:4px; padding:2px 7px; margin-right:6px; vertical-align:middle; font-weight:500; white-space:nowrap; }
-.header-left { display:flex; align-items:center; white-space:nowrap; }
-.logo { font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.1em; text-decoration:none; }
+.unofficial { font-size:.58rem; line-height:1.2; letter-spacing:.08em; font-weight:500; color:var(--text-muted); white-space:nowrap; }
+.header-left { display:flex; flex-direction:column; gap:1px; white-space:nowrap; }
+.logo { line-height:1; font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.1em; text-decoration:none; }
 .back-btn {
   display:flex; align-items:center; min-height:36px; padding:0 10px; margin-right:-10px;
   color:var(--accent); border-radius:8px; font-size:.8rem; text-decoration:none; white-space:nowrap;
@@ -88,7 +90,7 @@ footer {
 <body>
 
 <header>
-  <div class="header-left"><span class="unofficial">非公式</span><a href="index.html" class="logo">i7card manager</a></div>
+  <div class="header-left"><a href="index.html" class="logo">i7card manager</a><span class="unofficial">非公式ファンツール</span></div>
   <a href="index.html" class="back-btn">←&nbsp;<span class="long">カード一覧に</span>戻る</a>
 </header>
 
