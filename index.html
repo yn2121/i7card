@@ -192,6 +192,7 @@ select.filter-sel { cursor:pointer; }
 }
 @keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
 .card:hover { transform:translateY(-2px); box-shadow:0 5px 18px rgba(42,82,152,.13); }
+.card { display:flex; flex-direction:column; }
 .card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
 .card-name { font-size:.86rem; font-weight:600; line-height:1.3; }
 .card-chara { font-size:.68rem; color:var(--text-muted); margin-top:2px; }
@@ -204,7 +205,8 @@ select.filter-sel { cursor:pointer; }
 .badge-SSR{ background:linear-gradient(135deg,#f5e6a0,#c9a84c,#f0d060); color:#fff; border:2px solid #c9a84c; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.3); }
 .badge-UR { background:linear-gradient(135deg,#a8e4f8,#4ab8e8,#7dd4f4,#c0eeff); color:#fff; border:2px solid #4ab8e8; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.3); background-size:200% 200%; animation:aurora 3s ease infinite; }
 @keyframes aurora { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
-.awaken-hint { font-size:.65rem; color:var(--text-muted); margin-bottom:7px; }
+.awaken-hint { font-size:.65rem; line-height:1.5; color:var(--text-muted); margin-bottom:7px; }
+.awaken-row { margin-top:auto; } /* ここから下をカードの下側にそろえる */
 .modal-overlay {
   display:none; position:fixed; inset:0; background:rgba(0,0,0,.45);
   z-index:1000; align-items:center; justify-content:center;
@@ -248,6 +250,12 @@ select.filter-sel { cursor:pointer; }
 /* スキルLv */
 .skill-lv-wrap { display:flex; align-items:center; justify-content:space-between; margin-top:7px; padding-top:7px; border-top:1px solid var(--border); }
 .skill-lv-label { font-size:.68rem; color:var(--text-muted); }
+.skill-none { display:none; }
+/* カードが横に並ぶ幅では、覚醒やスキルがないカードも同じ高さにする */
+@media(min-width:434px){
+  .awaken-row:empty { height:calc(.65rem * 1.5 + 7px); }
+  .skill-none { display:flex; min-height:30px; }
+}
 .lv-stepper { display:flex; align-items:center; gap:4px; }
 .lv-btn { width:22px; height:22px; border-radius:5px; border:1.5px solid var(--border); background:var(--surface2); color:var(--text); cursor:pointer; font-size:.85rem; display:flex; align-items:center; justify-content:center; transition:all .15s; font-family:'M PLUS 1p',sans-serif; padding:0; line-height:1; }
 .lv-btn:hover { border-color:var(--accent); color:var(--accent); }
@@ -876,13 +884,13 @@ function buildCardHTML(c) {
         ${c.id ? `<span class="card-id">#${c.id}</span>` : ''}
       </div>
     </div>
-    ${(()=>{
+    <div class="awaken-row">${(()=>{
       const fromCard = awakenFromMap[c.id];
       const lines = [];
       if (fromCard) lines.push(`<div class="awaken-hint awaken-link" onclick="openAwakenModal('${fromCard.id}')">← 覚醒元: ${esc(fromCard.name)}</div>`);
       if (awakenCard) lines.push(`<div class="awaken-hint awaken-link" onclick="openAwakenModal('${awakenCard.id}')">→ 覚醒先: ${esc(awakenCard.name)}</div>`);
       return lines.join('');
-    })()}
+    })()}</div>
     <select class="status-select" data-v="${status}" onchange="changeStatus('${c.id}',this)" ${!currentUser ? 'disabled title="ログインすると変更できます"' : ''}>
       ${Object.entries(STATUS_LABELS).map(([v,label]) =>
         `<option value="${v}" ${status===v?'selected':''}>${label}</option>`
@@ -896,7 +904,10 @@ function buildCardHTML(c) {
         <button class="lv-btn" onclick="changeLv('${c.id}',${max},1,this)" ${!currentUser || lv>=max?'disabled':''}>＋</button>
         <span class="lv-max">/ ${max}</span>
       </div>
-    </div>` : ''}
+    </div>` : `<div class="skill-lv-wrap skill-none">
+      <span class="skill-lv-label">スキルLv</span>
+      <span class="skill-lv-label">なし</span>
+    </div>`}
   `;
 }
 
