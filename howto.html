@@ -63,11 +63,11 @@ main { max-width:700px; margin:0 auto; padding:28px 16px; }
 .mode-card-title { font-size:.82rem; font-weight:700; margin-bottom:8px; color:var(--text); }
 .mode-card ul { font-size:.8rem; line-height:1.9; padding-left:1.2em; color:var(--text); }
 
-.status-list { display:flex; flex-direction:column; gap:8px; }
-.status-item { display:flex; align-items:baseline; gap:12px; font-size:.85rem; line-height:1.7; }
+.status-list { display:grid; grid-template-columns:max-content 1fr; gap:10px 12px; align-items:baseline; font-size:.85rem; line-height:1.7; }
+.status-item { display:contents; }
 .status-badge {
   padding:2px 10px; border-radius:4px; font-size:.72rem; font-weight:700;
-  white-space:nowrap; flex-shrink:0;
+  white-space:nowrap; text-align:center;
 }
 .status-desc { color:var(--text-muted); }
 
