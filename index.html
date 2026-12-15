@@ -289,10 +289,13 @@ select.filter-sel { cursor:pointer; }
 .bulk-list { display:flex; flex-direction:column; gap:8px; }
 .bulk-btn { min-height:46px; padding:0 16px; border:none; border-radius:8px; font:500 .86rem 'M PLUS 1p',sans-serif; text-align:left; cursor:pointer; }
 .bulk-btn:hover { filter:brightness(.97); }
-.toast { display:none; position:fixed; left:16px; right:16px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:95; max-width:440px; margin:0 auto; padding:6px 6px 6px 16px; min-height:48px; border-radius:10px; background:var(--text); color:#fff; font-size:.82rem; align-items:center; justify-content:space-between; gap:10px; }
-.toast.open { display:flex; }
-.picking .toast { bottom:calc(80px + env(safe-area-inset-bottom)); }
-.toast button { flex-shrink:0; min-height:38px; padding:0 12px; border:none; background:none; color:#b9d0f7; font:700 .82rem 'M PLUS 1p',sans-serif; cursor:pointer; }
+.bulk-btn:disabled { opacity:.45; cursor:default; filter:none; }
+.bulk-history { display:none; }
+.picking-bulk main { padding-bottom:160px; }
+.picking-bulk .pick-bar { flex-wrap:wrap; }
+.picking-bulk .bulk-history.open { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; margin-bottom:8px; font-size:.78rem; color:var(--text-muted); }
+.bulk-history-buttons { display:flex; flex-shrink:0; margin-right:-10px; }
+.bulk-history .text-btn { padding:8px 10px; font-weight:700; }
 
 /* 出力する画像 */
 .ex-image { position:fixed; left:-9999px; top:0; width:600px; padding:20px 18px 14px; background:#eef2f7; color:#1a2744; line-height:1.4; }
@@ -509,10 +512,16 @@ select.filter-sel { cursor:pointer; }
   </div>
   <div id="card-grid" class="grid"></div>
   <div class="pick-bar">
+    <div class="bulk-history" id="bulk-history">
+      <span id="bulk-history-text" role="status"></span>
+      <span class="bulk-history-buttons">
+        <button type="button" class="text-btn" id="bulk-undo-btn" onclick="undoBulk()">元に戻す</button>
+        <button type="button" class="text-btn" id="bulk-redo-btn" onclick="redoBulk()">やり直す</button>
+      </span>
+    </div>
     <div><b id="pick-count">0</b>枚 選択中</div>
     <div><button type="button" class="text-btn" id="pick-cancel-btn" onclick="cancelPick()">やめる</button><button type="button" class="btn btn-primary" id="pick-done-btn" onclick="finishPick()">決定</button></div>
   </div>
-  <div class="toast" id="toast" role="status"></div>
   <div class="modal-overlay" id="bulk-modal" onclick="if (event.target === this) closeBulkMenu()">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="bulk-title">
       <button class="modal-close" aria-label="閉じる" onclick="closeBulkMenu()">✕</button>
@@ -657,7 +666,7 @@ function requireLogin(message) {
   endPick();
   closeExportMenu();
   setSaveState('');
-  closeBulkMenu(); hideToast();
+  closeBulkMenu();
   picked.lend.clear(); picked.borrow.clear();
   currentUser = null;
   myData = {}; pending = {}; myDataLoaded = false; myDataReady = false; myDataError = false;
@@ -1593,13 +1602,17 @@ const isPickable = c => pickMode === 'bulk' || isExportable(c);
 
 function startPick(mode = 'export') {
   closeExportMenu();
-  hideToast();
   clearTimeout(dropTimer);
   filtersBeforePick = { tab: activeTab, rares: [...selectedRares], charas: [...selectedCharas], q: document.getElementById('q').value };
   pickMode = mode;
   pickedOnly = false;
   const isBulk = mode === 'bulk';
-  if (isBulk) picked.bulk.clear();
+  if (isBulk) {
+    picked.bulk.clear();
+    loadBulkHistory();
+    const last = bulkHistory.undo.at(-1);
+    updateBulkHistory(last ? `前回：${bulkText(last)}` : '');
+  }
   pickedBefore = [...pickSet()];
   document.body.classList.add('picking');
   document.body.classList.toggle('picking-bulk', isBulk);
@@ -1701,8 +1714,31 @@ function updatePickBar() {
 
 // ---------- まとめて変更 ----------
 
-let bulkUndo = null;   // 「元に戻す」用：{ to, before: [[id, 前の状態], …] }
-let toastTimer = null;
+// 変更の履歴。時間では消さず、端末に残す（1件 = { to, before: [[id, 前の状態], …] }）
+const BULK_KEY = 'i7card_bulk';
+const BULK_HISTORY_MAX = 10;
+let bulkHistory = { undo: [], redo: [] };
+
+const bulkText = ({ to, before }) => `${before.length}枚を「${STATUS_LABELS[to]}」にしました`;
+
+function loadBulkHistory() {
+  bulkHistory = { undo: [], redo: [] };
+  try { Object.assign(bulkHistory, JSON.parse(localStorage.getItem(BULK_KEY + '_' + currentUser.id))); } catch {}
+}
+
+function saveBulkHistory() {
+  bulkHistory.undo = bulkHistory.undo.slice(-BULK_HISTORY_MAX);
+  try { localStorage.setItem(BULK_KEY + '_' + currentUser.id, JSON.stringify(bulkHistory)); } catch {}
+}
+
+function updateBulkHistory(text, undoLabel = '元に戻す') {
+  document.getElementById('bulk-history').classList.toggle('open', !!text);
+  document.getElementById('bulk-history-text').textContent = text;
+  const undo = document.getElementById('bulk-undo-btn');
+  undo.textContent = undoLabel;
+  undo.style.display = bulkHistory.undo.length ? '' : 'none';
+  document.getElementById('bulk-redo-btn').style.display = bulkHistory.redo.length ? '' : 'none';
+}
 
 function startBulk() {
   if (!currentUser) { showLoginScreen(); return; }
@@ -1713,7 +1749,10 @@ function showBulkMenu() {
   if (!picked.bulk.size) return;
   document.getElementById('bulk-title').textContent = `${picked.bulk.size}枚をどの状態にしますか？`;
   document.getElementById('bulk-list').innerHTML = Object.entries(STATUS_LABELS)
-    .map(([v, label]) => `<button type="button" class="bulk-btn" data-v="${v}" onclick="applyBulk('${v}')">${label}</button>`).join('');
+    .map(([v, label]) => {
+      const isSame = [...picked.bulk].every(id => (myData[id] || 'unseen') === v);
+      return `<button type="button" class="bulk-btn" data-v="${v}" onclick="applyBulk('${v}')" ${isSame ? 'disabled' : ''}>${label}${isSame ? '（今の状態）' : ''}</button>`;
+    }).join('');
   document.getElementById('bulk-modal').classList.add('open');
 }
 
@@ -1728,34 +1767,34 @@ function applyBulk(to) {
   pickedOnly = false;
   document.getElementById('pick-message').textContent = '';
   setMyAll(before.map(([id]) => [id, to]));
-  bulkUndo = before.length ? { to, before } : null;
+  bulkHistory.undo.push({ to, before });
+  bulkHistory.redo = [];
+  saveBulkHistory();
+  updateBulkHistory(bulkText({ to, before }));
   renderInPlace();
-  showToast(before.length ? `${before.length}枚を「${STATUS_LABELS[to]}」にしました` : `もう「${STATUS_LABELS[to]}」になっています`, before.length > 0);
 }
 
-// そのあと1枚ずつ変えたカードは、そのまま残す
+// そのあと別の状態に変えたカードは、そのまま残す
 function undoBulk() {
-  if (!bulkUndo) return;
-  const { to, before } = bulkUndo;
-  const back = before.filter(([id]) => myData[id] === to);
-  bulkUndo = null;
-  setMyAll(back);
+  const last = bulkHistory.undo.pop();
+  if (!last) return;
+  const before = last.before.filter(([id]) => myData[id] === last.to);
+  setMyAll(before);
+  if (before.length) bulkHistory.redo.push({ to: last.to, before });
+  saveBulkHistory();
+  updateBulkHistory(before.length ? `${before.length}枚を元に戻しました` : 'どのカードも、そのあと変更済みです', 'さらに戻す');
   renderInPlace();
-  showToast(`${back.length}枚を元に戻しました`);
 }
 
-function showToast(text, canUndo = false) {
-  const el = document.getElementById('toast');
-  el.innerHTML = `<span>${esc(text)}</span>${canUndo ? '<button type="button" onclick="undoBulk()">元に戻す</button>' : ''}`;
-  el.classList.add('open');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, canUndo ? 20000 : 4000);
-}
-
-function hideToast() {
-  clearTimeout(toastTimer);
-  document.getElementById('toast').classList.remove('open');
-  bulkUndo = null;
+function redoBulk() {
+  const last = bulkHistory.redo.pop();
+  if (!last) return;
+  const before = last.before.filter(([id, from]) => (myData[id] || 'unseen') === from);
+  setMyAll(before.map(([id]) => [id, last.to]));
+  if (before.length) bulkHistory.undo.push({ to: last.to, before });
+  saveBulkHistory();
+  updateBulkHistory(before.length ? bulkText({ to: last.to, before }) : 'どのカードも、そのあと変更済みです');
+  renderInPlace();
 }
 
 // 選ぶ画面では、カードのどこを押しても選択になる
