@@ -281,7 +281,7 @@ select.filter-sel { cursor:pointer; }
   <div class="login-screen">
     <div class="logo-big">i7card manager</div>
     <p>Googleアカウントでログインすると<br>どの端末からでも所持データが同期されます</p>
-    <div class="privacy-note">ログインで取得するのは<strong>お名前とユーザーID</strong>のみです。<br>パスワード・メール・ドライブ等は一切取得しません。<br><a href="about.html" target="_blank">詳しくはこちら →</a></div>
+    <div class="privacy-note">ログインで使うのは<strong>お名前とユーザーID</strong>のみです。<br>メールアドレスはGoogleから届くデータに含まれますが、使用も保存もしません。<br>パスワードやドライブの中身は取得できません。<br><a href="about.html" target="_blank">詳しくはこちら →</a></div>
     <button class="btn-google" onclick="loginWithGoogle()">
       <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
       Googleでログイン
@@ -407,7 +407,6 @@ function handleCredential(response) {
   currentUser = {
     id:    payload.sub,   // GoogleユーザーID（一意）
     name:  payload.name,
-    email: payload.email,
   };
   localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
   onLogin();
@@ -428,6 +427,7 @@ async function onLogin() {
   document.getElementById('logout-btn').style.display = '';
   document.getElementById('export-btn').style.display = '';
   document.getElementById('login-btn').style.display = 'none';
+  selectTab('list');
 
   // カードマスター読み込み
   await fetchCards(false);
@@ -445,6 +445,7 @@ function loginAsGuest() {
   document.getElementById('login-btn').style.display = '';
   document.getElementById('logout-btn').style.display = 'none';
   myData = {};
+  selectTab(''); // ゲストは全カードが「未所持未閲覧」なので「一覧」だと空になる
   fetchCards(false).then(() => render());
 }
 
@@ -716,10 +717,13 @@ function toggleCharaTag(el) {
   render();
 }
 
+function selectTab(s) {
+  activeTab = s;
+  document.querySelectorAll('.stab').forEach(t => t.classList.toggle('active', t.dataset.s === s));
+}
+
 function setTab(el) {
-  activeTab = el.dataset.s;
-  document.querySelectorAll('.stab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
+  selectTab(el.dataset.s);
   render();
 }
 
@@ -1112,7 +1116,9 @@ document.addEventListener('keydown', e => {
 window.addEventListener('load', async () => {
   const saved = localStorage.getItem(USER_KEY);
   if (saved) {
-    currentUser = JSON.parse(saved);
+    const { id, name } = JSON.parse(saved);
+    currentUser = { id, name };
+    localStorage.setItem(USER_KEY, JSON.stringify(currentUser)); // 以前保存していたメールアドレスを消す
     await onLogin();
   }
   // ログイン済みでなくてもカードだけ先読み（ゲスト向け）
