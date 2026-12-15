@@ -366,6 +366,12 @@ select.filter-sel { cursor:pointer; }
   .awaken-row:empty { height:calc(.65rem * 1.5 + 7px); }
   .skill-none { display:flex; min-height:30px; }
 }
+/* 手元にないカードではスキルLvを隠す（値は残るので、所持に戻すとまた出る） */
+.status-select:not([data-v="list"], [data-v="bench"]) ~ .skill-lv-wrap { display:none; }
+@media(min-width:434px){
+  /* 横に並ぶときは、隣のカードと高さがずれないように場所だけ残す */
+  #card-grid:is([data-tab=""], [data-tab="list"], [data-tab="bench"]) .status-select:not([data-v="list"], [data-v="bench"]) ~ .skill-lv-wrap { display:flex; visibility:hidden; }
+}
 .lv-stepper { display:flex; align-items:center; gap:4px; }
 .lv-btn { width:22px; height:22px; border-radius:5px; border:none; background:var(--surface2); color:var(--text); cursor:pointer; font-size:.85rem; display:flex; align-items:center; justify-content:center; transition:all .15s; font-family:'M PLUS 1p',sans-serif; padding:0; line-height:1; }
 .lv-btn:hover { color:var(--accent); }
@@ -1194,6 +1200,7 @@ function render() {
   renderedCount = 0;
   const grid = document.getElementById('card-grid');
   grid.innerHTML = '';
+  grid.dataset.tab = activeTab;
 
   const problem = !masterCards.length && cardsError ? messageHTML('カードを読み込めませんでした', 'retryLoad()')
     : myDataError ? messageHTML('所持データを読み込めませんでした', 'retryLoad()')
