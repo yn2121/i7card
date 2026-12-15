@@ -15,53 +15,55 @@ body { background:var(--bg); color:var(--text); font-family:'M PLUS 1p',sans-ser
 
 header {
   background:var(--surface); border-bottom:2px solid var(--accent);
-  padding:13px 22px; display:flex; align-items:center; justify-content:space-between;
+  min-height:50px; padding:4px 16px; gap:12px; display:flex; align-items:center; justify-content:space-between;
   box-shadow:0 2px 12px rgba(42,82,152,.10);
 }
+.unofficial { font-size:.72rem; background:#e8eef8; color:var(--accent); border:1px solid var(--border); border-radius:4px; padding:2px 7px; margin-right:6px; vertical-align:middle; font-weight:500; white-space:nowrap; }
+.header-left { display:flex; align-items:center; white-space:nowrap; }
 .logo { font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.1em; text-decoration:none; }
 .back-btn {
-  padding:5px 14px; border:1.5px solid var(--border); background:var(--surface);
-  color:var(--text); border-radius:7px; cursor:pointer; font-family:'M PLUS 1p',sans-serif;
-  font-size:.8rem; text-decoration:none; transition:all .15s;
+  display:flex; align-items:center; min-height:36px; padding:0 10px; margin-right:-10px;
+  color:var(--accent); border-radius:8px; font-size:.8rem; text-decoration:none; white-space:nowrap;
 }
-.back-btn:hover { border-color:var(--accent); color:var(--accent); }
+.back-btn:hover { background:var(--surface2); }
+@media(max-width:600px){
+  .logo { font-size:1.15rem; letter-spacing:.04em; }
+  .back-btn .long { display:none; }
+}
+@media(max-width:350px){ .logo { font-size:1rem; letter-spacing:0; } }
 
-main { max-width:700px; margin:0 auto; padding:36px 16px; }
+main { max-width:700px; margin:0 auto; padding:28px 16px; }
 
 .page-title {
   font-family:'Rajdhani',sans-serif; font-size:1.4rem; font-weight:700;
-  color:var(--accent); letter-spacing:.08em; margin-bottom:28px;
-  padding-bottom:12px; border-bottom:2px solid var(--border);
+  color:var(--accent); letter-spacing:.08em; margin-bottom:24px;
 }
 
 .section { margin-bottom:32px; }
 .section-title {
-  font-size:.8rem; font-weight:700; color:var(--text-muted);
-  letter-spacing:.08em; margin-bottom:12px; text-transform:uppercase;
+  font-size:.92rem; font-weight:700; color:var(--text); margin-bottom:10px;
 }
 .section-body {
-  background:var(--surface); border:1.5px solid var(--border);
-  border-radius:10px; padding:18px 20px; font-size:.85rem;
+  background:var(--surface); border-radius:10px; padding:18px 20px; font-size:.85rem;
   line-height:1.9; color:var(--text);
 }
 .section-body p + p { margin-top:10px; }
+.section-body ul { padding-left:1.2em; margin-bottom:14px; }
 .section-body a { color:var(--accent); text-decoration:none; }
 .section-body a:hover { text-decoration:underline; }
 
 .contact-link {
   display:inline-flex; align-items:center; gap:8px;
-  background:var(--surface2); border:1.5px solid var(--border);
+  background:var(--surface2);
   border-radius:8px; padding:10px 16px; text-decoration:none;
   color:var(--text); font-size:.85rem; font-weight:500;
   transition:all .15s; margin-top:8px;
 }
-.contact-link:hover { border-color:var(--accent); color:var(--accent); }
+.contact-link:hover { color:var(--accent); }
 .x-icon { font-size:1rem; }
 
 .warning-box {
-  background:#f0f4fb; border:1.5px solid var(--border);
-  border-left:4px solid var(--accent);
-  border-radius:8px; padding:14px 18px;
+  background:#f0f4fb; border-radius:8px; padding:14px 18px;
   font-size:.82rem; line-height:1.8; color:var(--text-muted);
   margin-top:12px;
 }
@@ -75,8 +77,8 @@ footer {
 <body>
 
 <header>
-  <a href="index.html" class="logo">i7card manager</a>
-  <a href="index.html" class="back-btn">← カード一覧に戻る</a>
+  <div class="header-left"><span class="unofficial">非公式</span><a href="index.html" class="logo">i7card manager</a></div>
+  <a href="index.html" class="back-btn">←&nbsp;<span class="long">カード一覧に</span>戻る</a>
 </header>
 
 <main>
@@ -122,15 +124,20 @@ footer {
     <div class="section-body">
       <p>所持データの同期のためにGoogleアカウントでのログインをお願いしています。</p>
       <p><strong>使用する情報</strong></p>
-      <p>・お名前（ヘッダーへの表示用）<br>
-         ・GoogleユーザーID（所持データの紐付け用）</p>
+      <ul>
+        <li>お名前（ヘッダーへの表示用）</li>
+        <li>GoogleユーザーID（所持データの紐付け用）</li>
+      </ul>
       <p><strong>使用・保存しない情報</strong></p>
-      <p>・パスワード<br>
-         ・メールアドレス（Googleから届くログイン用データに含まれますが、使用も保存もしません）<br>
-         ・連絡先・カレンダー等のGoogleサービスの情報<br>
-         ・Googleドライブの中身</p>
+      <ul>
+        <li>パスワード</li>
+        <li>メールアドレス（Googleから届くログイン用データに含まれますが、使用も保存もしません）</li>
+        <li>連絡先・カレンダー等のGoogleサービスの情報</li>
+        <li>Googleドライブの中身</li>
+      </ul>
       <p><strong>データの保存場所</strong></p>
       <p>所持ステータス・スキルレベルのデータは、運営者のGoogleスプレッドシートに保存されます。第三者への提供・公開は一切行いません。</p>
+      <p>ログイン状態を保つための情報も同じ場所に保存します。ログアウトするとその端末の分は消え、しばらく使わない場合も最長180日で無効になります。</p>
       <div class="warning-box">
         ログインは Google の認証システムを利用しており、パスワード等の機密情報がこのサイトに渡ることはありません。
       </div>

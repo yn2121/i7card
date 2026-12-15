@@ -15,40 +15,42 @@ body { background:var(--bg); color:var(--text); font-family:'M PLUS 1p',sans-ser
 
 header {
   background:var(--surface); border-bottom:2px solid var(--accent);
-  padding:13px 22px; display:flex; align-items:center; justify-content:space-between;
+  min-height:50px; padding:4px 16px; gap:12px; display:flex; align-items:center; justify-content:space-between;
   box-shadow:0 2px 12px rgba(42,82,152,.10);
 }
+.unofficial { font-size:.72rem; background:#e8eef8; color:var(--accent); border:1px solid var(--border); border-radius:4px; padding:2px 7px; margin-right:6px; vertical-align:middle; font-weight:500; white-space:nowrap; }
+.header-left { display:flex; align-items:center; white-space:nowrap; }
 .logo { font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.1em; text-decoration:none; }
 .back-btn {
-  padding:5px 14px; border:1.5px solid var(--border); background:var(--surface);
-  color:var(--text); border-radius:7px; cursor:pointer; font-family:'M PLUS 1p',sans-serif;
-  font-size:.8rem; text-decoration:none; transition:all .15s;
+  display:flex; align-items:center; min-height:36px; padding:0 10px; margin-right:-10px;
+  color:var(--accent); border-radius:8px; font-size:.8rem; text-decoration:none; white-space:nowrap;
 }
-.back-btn:hover { border-color:var(--accent); color:var(--accent); }
+.back-btn:hover { background:var(--surface2); }
+@media(max-width:600px){
+  .logo { font-size:1.15rem; letter-spacing:.04em; }
+  .back-btn .long { display:none; }
+}
+@media(max-width:350px){ .logo { font-size:1rem; letter-spacing:0; } }
 
-main { max-width:700px; margin:0 auto; padding:36px 16px; }
+main { max-width:700px; margin:0 auto; padding:28px 16px; }
 
 .page-title {
   font-family:'Rajdhani',sans-serif; font-size:1.4rem; font-weight:700;
-  color:var(--accent); letter-spacing:.08em; margin-bottom:28px;
-  padding-bottom:12px; border-bottom:2px solid var(--border);
+  color:var(--accent); letter-spacing:.08em; margin-bottom:24px;
 }
 
 .section { margin-bottom:32px; }
 .section-title {
-  font-size:.8rem; font-weight:700; color:var(--text-muted);
-  letter-spacing:.08em; margin-bottom:12px; text-transform:uppercase;
+  font-size:.92rem; font-weight:700; color:var(--text); margin-bottom:10px;
 }
 .section-body {
-  background:var(--surface); border:1.5px solid var(--border);
-  border-radius:10px; padding:18px 20px; font-size:.85rem;
+  background:var(--surface); border-radius:10px; padding:18px 20px; font-size:.85rem;
   line-height:1.9; color:var(--text);
 }
 .section-body p + p { margin-top:10px; }
 
 .note {
-  background:#f0f4fb; border:1.5px solid var(--border);
-  border-radius:8px; padding:14px 18px;
+  background:#f0f4fb; border-radius:8px; padding:14px 18px;
   font-size:.82rem; line-height:1.8; color:var(--text-muted);
   margin-top:12px;
 }
@@ -56,8 +58,7 @@ main { max-width:700px; margin:0 auto; padding:36px 16px; }
 .mode-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 @media(max-width:480px){ .mode-grid { grid-template-columns:1fr; } }
 .mode-card {
-  border:1.5px solid var(--border); border-radius:10px;
-  padding:14px 16px; background:var(--surface2);
+  border-radius:8px; padding:14px 16px; background:#f0f4fb;
 }
 .mode-card-title { font-size:.82rem; font-weight:700; margin-bottom:8px; color:var(--text); }
 .mode-card ul { font-size:.8rem; line-height:1.9; padding-left:1.2em; color:var(--text); }
@@ -87,8 +88,8 @@ footer {
 <body>
 
 <header>
-  <a href="index.html" class="logo">i7card manager</a>
-  <a href="index.html" class="back-btn">← カード一覧に戻る</a>
+  <div class="header-left"><span class="unofficial">非公式</span><a href="index.html" class="logo">i7card manager</a></div>
+  <a href="index.html" class="back-btn">←&nbsp;<span class="long">カード一覧に</span>戻る</a>
 </header>
 
 <main>
