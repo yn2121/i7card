@@ -374,9 +374,6 @@ select.filter-sel { cursor:pointer; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
 .empty { grid-column:1/-1; text-align:center; padding:48px 20px; color:var(--text-muted); }
-.empty-sub { font-size:.82rem; margin-top:6px; }
-.empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:18px; }
-.empty-actions .btn { min-height:42px; }
 .loading { text-align:center; padding:60px 20px; color:var(--text-muted); }
 .spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 16px; }
 @keyframes spin { to{transform:rotate(360deg)} }
@@ -755,25 +752,12 @@ function loadingHTML(text) {
   return `<div class="loading"><div class="spinner"></div>${text}</div>`;
 }
 
-// 見つからないときは、次にできることを出す
 function emptyHTML() {
-  const button = (label, action, cls = '') => `<button type="button" class="btn ${cls}" onclick="${action}">${label}</button>`;
-  if (pickMode && pickedOnly) return '<div class="empty"><p>まだ選んでいません</p></div>';
   const hasFilter = getFilterNames().length > 0 || document.getElementById('q').value.trim() !== '';
-  const elsewhere = pickMode || !activeTab ? 0 : masterCards.filter(matchesFilter).length;
-  return `<div class="empty">
-    <p>${hasFilter || !activeTab || pickMode ? 'カードが見つかりません' : 'この状態のカードはまだありません'}</p>
-    ${elsewhere && hasFilter ? `<p class="empty-sub">ほかの状態なら${elsewhere}枚あります</p>` : ''}
-    <div class="empty-actions">
-      ${elsewhere && hasFilter ? button('「すべて」で見る', "selectTab(''); render()", 'btn-primary') : ''}
-      ${hasFilter ? button('検索と絞り込みを解除', 'clearSearch()') : ''}
-    </div>
-  </div>`;
-}
-
-function clearSearch() {
-  document.getElementById('q').value = '';
-  clearFilters();
+  const text = pickMode && pickedOnly ? 'まだ選んでいません'
+    : hasFilter || !activeTab || pickMode ? '該当するカードはありません'
+    : 'この状態のカードはまだありません';
+  return `<div class="empty"><p>${text}</p></div>`;
 }
 
 function messageHTML(text, retry) {
