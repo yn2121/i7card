@@ -283,6 +283,11 @@ select.filter-sel { cursor:pointer; }
 
 /* まとめて変更 */
 .list-tools { display:flex; justify-content:space-between; align-items:center; min-height:30px; margin:-6px 0 8px; font-size:.76rem; color:var(--text-muted); }
+@media(min-width:800px){
+  .list-tools { justify-content:flex-start; gap:14px; margin:0 0 10px; }
+  #bulk-start-btn { order:-1; min-height:36px; padding:0 18px; border-radius:8px; background:#dbe5f4; font-weight:700; font-size:.84rem; }
+  #bulk-start-btn:hover { background:#cfdcf0; }
+}
 .picking .list-tools, .guest .list-tools { display:none; }
 .picking-bulk .status-tabs { display:flex; }
 .card-status { display:inline-block; margin-top:6px; padding:2px 8px; border-radius:6px; font-size:.7rem; white-space:nowrap; }
@@ -295,6 +300,7 @@ select.filter-sel { cursor:pointer; }
 .picking-bulk main { padding-bottom:160px; }
 .picking-bulk .pick-bar { flex-wrap:wrap; }
 .picking-bulk .bulk-history.open { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; margin-bottom:8px; font-size:.78rem; color:var(--text-muted); }
+@media(max-width:380px){ .picking-bulk .pick-bar .btn { padding:0 11px; font-size:.8rem; } .picking-bulk #pick-cancel-btn { padding:10px 9px; } .picking-bulk .pick-bar { font-size:.8rem; } }
 .bulk-history-buttons { display:flex; flex-shrink:0; margin-right:-10px; }
 .bulk-history .text-btn { padding:8px 10px; font-weight:700; }
 
@@ -504,7 +510,7 @@ select.filter-sel { cursor:pointer; }
   </div>
   <div class="list-tools" id="list-tools">
     <span id="list-count"></span>
-    <button type="button" class="text-btn" onclick="startBulk()">まとめて変更</button>
+    <button type="button" class="text-btn" id="bulk-start-btn" onclick="startBulk()">まとめて変更</button>
   </div>
   <div class="pick-tools">
     <span id="pick-range"></span>
@@ -792,7 +798,7 @@ function emptyHTML() {
   const hasFilter = getFilterNames().length > 0 || document.getElementById('q').value.trim() !== '';
   const text = pickMode && pickedOnly ? 'まだ選んでいません'
     : hasFilter || !activeTab || pickMode ? '該当するカードはありません'
-    : 'この状態のカードはまだありません';
+    : 'このステータスのカードはまだありません';
   return `<div class="empty"><p>${text}</p></div>`;
 }
 
@@ -1619,7 +1625,7 @@ function startPick(mode = 'export') {
   document.body.classList.toggle('picking-bulk', isBulk);
   document.getElementById('pick-title').textContent = isBulk ? 'まとめて変更するカードを選ぶ' : `${EXPORT_TYPES[exportOpt.type].label}を選ぶ`;
   document.getElementById('pick-cancel-btn').textContent = isBulk ? '終わる' : 'やめる';
-  document.getElementById('pick-done-btn').textContent = isBulk ? '状態を変える' : '決定';
+  document.getElementById('pick-done-btn').textContent = isBulk ? 'ステータスを変える' : '決定';
   document.getElementById('pick-ids').value = '';
   document.getElementById('pick-message').textContent = '';
   render();
@@ -1748,11 +1754,11 @@ function startBulk() {
 
 function showBulkMenu() {
   if (!picked.bulk.size) return;
-  document.getElementById('bulk-title').textContent = `${picked.bulk.size}枚をどの状態にしますか？`;
+  document.getElementById('bulk-title').textContent = `${picked.bulk.size}枚をどのステータスにしますか？`;
   document.getElementById('bulk-list').innerHTML = Object.entries(STATUS_LABELS)
     .map(([v, label]) => {
       const isSame = [...picked.bulk].every(id => (myData[id] || 'unseen') === v);
-      return `<button type="button" class="bulk-btn" data-v="${v}" onclick="applyBulk('${v}')" ${isSame ? 'disabled' : ''}>${label}${isSame ? '（今の状態）' : ''}</button>`;
+      return `<button type="button" class="bulk-btn" data-v="${v}" onclick="applyBulk('${v}')" ${isSame ? 'disabled' : ''}>${label}${isSame ? '（今のステータス）' : ''}</button>`;
     }).join('');
   document.getElementById('bulk-modal').classList.add('open');
 }
