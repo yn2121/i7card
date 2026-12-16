@@ -83,6 +83,9 @@ main { max-width:700px; margin:0 auto; padding:28px 16px; }
 }
 .step strong { color:var(--accent); }
 
+/* 電話番号と間違えてリンクにするブラウザがあるため、IDの例は本文の文字ではなくCSSで表示する */
+.id-example::before { content:attr(data-text); }
+
 footer {
   text-align:center; padding:32px 16px;
   font-size:.72rem; color:var(--text-muted);
@@ -210,7 +213,7 @@ footer {
       <div class="step-list" style="margin-top:12px">
         <div class="step"><div><strong>出すカード</strong><br>「貸せる」は一覧と控え室のカード、「借りたい」は未所持未閲覧のカードが対象です。</div></div>
         <div class="step"><div><strong>範囲：すべて</strong><br>対象のカードをすべて出力します。</div></div>
-        <div class="step"><div><strong>範囲：選ぶ</strong><br>選択したカードだけを出力します。1枚ずつ選ぶほか、次の方法でまとめて選択できます。<ul style="padding-left:1.2em"><li>「153 156 200」のようにIDを入力する</li><li>TRIGGERやURなどで絞り込んで「まとめて選ぶ」を押す</li></ul></div></div>
+        <div class="step"><div><strong>範囲：選ぶ</strong><br>選択したカードだけを出力します。1枚ずつ選ぶほか、次の方法でまとめて選択できます。<ul style="padding-left:1.2em"><li>「<span class="id-example" data-text="153 156 200"></span>」のようにIDを入力する</li><li>TRIGGERやURなどで絞り込んで「まとめて選ぶ」を押す</li></ul></div></div>
         <div class="step"><div><strong>見た目</strong><br>「カード」は1枚ずつ並べて表示します。「衣装名でまとめる」は同じ衣装のカードを1行にまとめるため、画像の枚数を抑えられます。</div></div>
       </div>
       <div class="note">スマートフォンでは、作成した画像をまとめて保存・共有できます。保存できない場合は、画像を1枚ずつ開き、長押しで保存してください。</div>
