@@ -596,6 +596,7 @@ const MASTER_KEY  = 'i7card_master';
 const UPDATED_KEY = 'i7card_updatedat';
 const USER_KEY    = 'i7card_user';
 const MYDATA_KEY   = 'i7card_mydata_cache';
+const VIEW_KEY     = 'i7card_view'; // 前回のタブと並び順
 const RELOGIN_MESSAGE = '安全性を高めるため、もう一度ログインをお願いします。所持データはそのまま残っています。';
 
 const SKILL_MAX = { N:0, R:0, SR:3, SSR:4, UR:5 };
@@ -621,6 +622,7 @@ let saving = false, resaveRequested = false;
 let changeCount = 0;      // 変更した回数（通信中に変更があったかの判定用）
 let lastSyncAt  = 0;
 let activeTab   = 'list';
+const lastView  = loadView();
 let currentUser = null;
 let saveTimer   = null;
 let selectedRares  = new Set();
@@ -705,7 +707,7 @@ async function onLogin() {
   document.getElementById('logout-btn').style.display = '';
   document.getElementById('export-btn').style.display = '';
   document.getElementById('login-btn').style.display = 'none';
-  selectTab('list');
+  selectTab(lastView.tab);
 
   // 前回の内容をすぐ表示してから、最新のものを読み込む
   restoreCards();
@@ -1029,8 +1031,13 @@ function getFiltered() {
 
 function toggleSort() {
   sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
-  document.getElementById('sort-btn').textContent = sortOrder === 'asc' ? 'ID ↑' : 'ID ↓';
+  saveView({ sort: sortOrder });
+  updateSortButton();
   render();
+}
+
+function updateSortButton() {
+  document.getElementById('sort-btn').textContent = sortOrder === 'asc' ? 'ID ↑' : 'ID ↓';
 }
 
 function toggleRareTag(el) {
@@ -1085,9 +1092,26 @@ function selectTab(s) {
   document.querySelectorAll('.stab').forEach(t => t.classList.toggle('active', t.dataset.s === s));
 }
 
+// 前回のタブと並び順を、この端末に覚えておく
+function loadView() {
+  const view = { tab: 'list', sort: 'asc' };
+  try {
+    const { tab, sort } = JSON.parse(localStorage.getItem(VIEW_KEY)) || {};
+    if (tab === '' || Object.hasOwn(STATUS_LABELS, tab)) view.tab = tab;
+    if (sort === 'desc') view.sort = sort;
+  } catch {}
+  return view;
+}
+
+function saveView(change) {
+  Object.assign(lastView, change);
+  try { localStorage.setItem(VIEW_KEY, JSON.stringify(lastView)); } catch {}
+}
+
 function setTab(el) {
   pickedOnly = false;
   selectTab(el.dataset.s);
+  if (currentUser && !pickMode) saveView({ tab: activeTab }); // ゲストと、カードを選ぶ間のタブは覚えない
   render();
 }
 
@@ -1096,7 +1120,8 @@ function setTab(el) {
 // =====================================================
 let filteredList = [];
 let renderedCount = 0;
-let sortOrder = 'asc'; // asc | desc
+let sortOrder = lastView.sort; // asc | desc
+updateSortButton();
 const PAGE_SIZE = 60;
 let infiniteObserver = null;
 
