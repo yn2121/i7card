@@ -20,7 +20,6 @@
 <meta name="twitter:description" content="【非公式】アイナナのカード管理ツール">
 <meta name="twitter:image" content="https://i7card.vercel.app/ogp.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@1.92.0/dist/umd/lucide.min.js"></script>
 <style>
 :root {
   --bg:#eef2f7; --surface:#fff; --surface2:#e3eaf4; --border:#c5d3e8;
@@ -432,12 +431,12 @@ select.filter-sel { cursor:pointer; }
       <span class="update-info" id="update-info"></span>
     </div>
     <div class="header-right">
-      <button class="btn btn-sm" onclick="fetchCards(true)"><i data-lucide="refresh-cw" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>カード更新</button>
+      <button class="btn btn-sm" onclick="fetchCards(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>カード更新</button>
       <a href="howto.html" class="btn btn-sm" target="_blank">使い方</a>
       <a href="about.html" class="btn btn-sm" target="_blank">このサイトについて</a>
-      <button class="btn btn-sm" id="export-btn" style="display:none" onclick="showExportMenu()"><i data-lucide="image" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>画像出力</button>
-      <button class="btn btn-sm btn-primary" id="login-btn" style="display:none" onclick="showLoginScreen()"><i data-lucide="log-in" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>ログイン</button>
-      <button class="btn btn-sm" id="logout-btn" style="display:none" onclick="logout()"><i data-lucide="log-out" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"></i>ログアウト</button>
+      <button class="btn btn-sm" id="export-btn" style="display:none" onclick="showExportMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>画像出力</button>
+      <button class="btn btn-sm btn-primary" id="login-btn" style="display:none" onclick="showLoginScreen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>ログイン</button>
+      <button class="btn btn-sm" id="logout-btn" style="display:none" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;vertical-align:middle;margin-right:4px"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>ログアウト</button>
     </div>
   </div>
 </header>
@@ -581,7 +580,7 @@ select.filter-sel { cursor:pointer; }
 
 <!-- Google Identity Services -->
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="vendor/html2canvas-1.4.1.min.js"></script>
 
 <script>
 // iPhoneは16px未満の入力欄を押すと画面を拡大するため、それを止める（指での拡大は引き続きできる）
@@ -1119,7 +1118,6 @@ function appendCards(from, to) {
   }
   grid.appendChild(frag);
   renderedCount = Math.min(to, filteredList.length);
-  initIcons();
 }
 
 function setupInfiniteScroll() {
@@ -1892,10 +1890,6 @@ function restoreFilters() {
   savedFilters = null;
   document.getElementById('filter-restore-bar').style.display = 'none';
   render();
-}
-
-function initIcons() {
-  if (window.lucide) lucide.createIcons();
 }
 
 // 区切りのない長い名前（Bang!Bang!Bang!2 など）は、記号のうしろで折り返す
