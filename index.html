@@ -214,6 +214,7 @@ select.filter-sel { cursor:pointer; }
 .card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
 .card-top > :first-child { min-width:0; overflow-wrap:anywhere; } /* 長い名前がレアリティとIDを押し出さないようにする */
 .card-name { font-size:.86rem; font-weight:600; line-height:1.3; }
+.nb { display:inline-block; } /* 改行で切らないまとまり */
 .card-chara { font-size:.75rem; color:var(--text-muted); margin-top:2px; }
 .card-meta { flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
 .card-id { font-family:'Rajdhani',sans-serif; font-size:.8rem; color:var(--text-muted); }
@@ -1203,7 +1204,7 @@ function buildCardHTML(c) {
     <div class="card-top">
       <div>
         <div class="card-name">${nameHTML(c.name)}</div>
-        <div class="card-chara">${esc(c.chara)}</div>
+        <div class="card-chara">${nameHTML(c.chara)}</div>
         ${pickMode === 'bulk' && (!activeTab || pickedOnly) ? `<span class="card-status" data-v="${status}">${STATUS_LABELS[status]}</span>` : ''}
       </div>
       <div class="card-meta">
@@ -1894,7 +1895,7 @@ function openAwakenModal(id, relation) {
     <div class="card-top">
       <div>
         <div class="card-name">${nameHTML(card.name)}</div>
-        <div class="card-chara">${esc(card.chara)}</div>
+        <div class="card-chara">${nameHTML(card.chara)}</div>
       </div>
       <div class="card-meta">
         <span class="badge-rare badge-${card.rarity}">${card.rarity}</span>
@@ -1953,8 +1954,27 @@ function restoreFilters() {
   render();
 }
 
-// 区切りのない長い名前（Bang!Bang!Bang!2 など）は、記号のうしろで折り返す
-function nameHTML(name) { return esc(name).replace(/([_!×/~])(?=[^\s_!×/~])/g, '$1<wbr>'); }
+// 長い名前を、単語や記号などキリのいい所で折り返す（1行に入る名前は折り返さない）
+function nameHTML(name) {
+  const KEEP = '\u0001'; // ひとまとまりにしたい所の空白
+  const CUT = '\u200b';  // 改行してよい所
+  return String(name || '').trim()
+    .replace(/ (?=(\d|!+)$)/, KEEP)                                          // OVERLAP 2、FESTIVAL !!
+    .replace(/^(-[^-]+-) (.+)$/, (_, place, rest) => `${place} ${rest.replace(/ /g, KEEP)}`) // -OSAKA- 4WARD JOURNEY
+    .replace(/-[^-]{1,16}-$/, part => CUT + part.replace(/ /g, KEEP))        // -VISIBLIVE TOUR-、-潤-
+    .replace(/~[^~]+~$/, CUT + '$&')                                         // ~TRIGGER~
+    .replace(/(.)(?=\[)/g, '$1' + CUT).replace(/\](?=.)/g, ']' + CUT)        // [前編]
+    .replace(/_(?!\d+$)|[!！、，×/～＆&・](?![\d!！、，\s]|$)/g, '$&' + CUT)  // 記号のあと（2022_2 や Day!2 は切らない）
+    .replace(/([はがをにのとでもへやてなくるたばらさ])(?=[一-龠々])/g, '$1' + CUT)    // 不思議な｜… 続く｜未来（思い出、贈り物は切らない）
+    .replace(/([ぁ-ん])(?=[ァ-ヶA-Z])/g, '$1' + CUT)                          // お悩み｜バスターズ
+    .replace(/([ァ-ヶー]{3})(?=[一-龠]{2}|[A-Z])/g, '$1' + CUT)                // フォトジェニック｜生活
+    .replace(/([A-Za-z.]{2})(?=[ァ-ヶー]{3})/g, '$1' + CUT)                   // MON.T.｜スイーツ
+    .replace(/(.)(?=第\d)/g, '$1' + CUT)                                      // 特典｜第2弾
+    .replace(/(ドラマ|サプライズ|ラビット|ラスカ)(?=[ァ-ヶ])/g, '$1' + CUT)          // つながったカタカナの単語
+    .split(/( |\u200b)/)
+    .map(part => part === CUT || !part ? '' : part === ' ' ? ' ' : `<span class="nb">${esc(part.replaceAll(KEEP, ' '))}</span>`)
+    .join('');
+}
 
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
