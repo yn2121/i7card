@@ -214,9 +214,9 @@ select.filter-sel { cursor:pointer; }
 .card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
 .card-top > :first-child { min-width:0; overflow-wrap:anywhere; } /* 長い名前がレアリティとIDを押し出さないようにする */
 .card-name { font-size:.86rem; font-weight:600; line-height:1.3; }
-.card-chara { font-size:.68rem; color:var(--text-muted); margin-top:2px; }
+.card-chara { font-size:.75rem; color:var(--text-muted); margin-top:2px; }
 .card-meta { flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
-.card-id { font-family:'Rajdhani',sans-serif; font-size:.68rem; color:var(--text-muted); }
+.card-id { font-family:'Rajdhani',sans-serif; font-size:.8rem; color:var(--text-muted); }
 .badge-rare { display:inline-block; width:38px; padding:1px 0; text-align:center; border-radius:4px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:.67rem; }
 .badge-N  { background:#fff; color:#555; border:2px solid #bbb; font-weight:700; }
 .badge-R  { background:linear-gradient(135deg,#d4a882,#a0673a); color:#fff; border:2px solid #9a5f30; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.3); }
@@ -224,8 +224,9 @@ select.filter-sel { cursor:pointer; }
 .badge-SSR{ background:linear-gradient(135deg,#f5e6a0,#c9a84c,#f0d060); color:#fff; border:2px solid #c9a84c; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.3); }
 .badge-UR { background:linear-gradient(135deg,#a8e4f8,#4ab8e8,#7dd4f4,#c0eeff); color:#fff; border:2px solid #4ab8e8; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.3); background-size:200% 200%; animation:aurora 3s ease infinite; }
 @keyframes aurora { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
-.awaken-hint { font-size:.65rem; line-height:1.5; color:var(--text-muted); margin-bottom:7px; }
-.awaken-row { margin-top:auto; } /* ここから下をカードの下側にそろえる */
+.awaken-row { display:flex; gap:6px; height:22px; margin:auto 0 8px; } /* ここから下をカードの下側にそろえる */
+.awaken-btn { position:relative; padding:0 8px; border:none; border-radius:6px; background:var(--surface2); color:var(--accent); font:500 .68rem/22px 'M PLUS 1p',sans-serif; white-space:nowrap; cursor:pointer; }
+.awaken-btn:hover { background:#d5e0f1; }
 .awaken-modal-title { font-size:.76rem; color:var(--text-muted); margin:-4px 0 14px; }
 #awaken-modal-content .card-top { margin-bottom:12px; gap:10px; }
 .modal-overlay {
@@ -341,8 +342,6 @@ select.filter-sel { cursor:pointer; }
   white-space:nowrap;
 }
 .filter-restore-bar:hover { background:#1e3a7a; }
-.awaken-link { cursor:pointer; text-decoration:underline dotted; transition:color .15s; }
-.awaken-link:hover { color:var(--accent); }
 
 .status-select {
   width:100%; padding:6px 26px 6px 9px; border-radius:6px; font-size:.74rem;
@@ -358,13 +357,19 @@ select.filter-sel { cursor:pointer; }
 [data-v="unseen"]:is(.status-select, .bulk-btn, .card-status) { background-color:#edf0f4; color:#566072; }
 
 /* スキルLv */
-.skill-lv-wrap { display:flex; align-items:center; justify-content:space-between; margin-top:7px; padding-top:7px; border-top:1px solid var(--border); }
+.skill-lv-wrap { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
 .skill-lv-label { font-size:.68rem; color:var(--text-muted); }
 .skill-none { display:none; }
 /* カードが横に並ぶ幅では、覚醒やスキルがないカードも同じ高さにする */
 @media(min-width:434px){
-  .awaken-row:empty { height:calc(.65rem * 1.5 + 7px); }
-  .skill-none { display:flex; visibility:hidden; min-height:30px; }
+  .skill-none { display:flex; visibility:hidden; min-height:22px; }
+}
+/* カードが横に並ぶ幅では、衣装名の場所を2行分とってキャラ名の高さをそろえる */
+@media(min-width:434px){
+  .card .card-name { min-height:2.6em; }
+}
+@media(min-width:434px) and (max-width:600px), (min-width:434px) and (pointer:coarse){
+  .skill-none { min-height:34px; } /* 指で押す画面は＋−ボタンが大きい */
 }
 /* 手元にないカードではスキルLvを隠す（値は残るので、所持に戻すとまた出る） */
 .status-select:not([data-v="list"], [data-v="bench"]) ~ .skill-lv-wrap { display:none; }
@@ -372,6 +377,8 @@ select.filter-sel { cursor:pointer; }
   /* 横に並ぶときは、隣のカードと高さがずれないように場所だけ残す */
   #card-grid:is([data-tab=""], [data-tab="list"], [data-tab="bench"]) .status-select:not([data-v="list"], [data-v="bench"]) ~ .skill-lv-wrap { display:flex; visibility:hidden; }
 }
+/* ゲストはスキルLvを使えないので、場所も残さない */
+.guest #card-grid .skill-lv-wrap { display:none !important; }
 .lv-stepper { display:flex; align-items:center; gap:4px; }
 .lv-btn { width:22px; height:22px; border-radius:5px; border:none; background:var(--surface2); color:var(--text); cursor:pointer; font-size:.85rem; display:flex; align-items:center; justify-content:center; transition:all .15s; font-family:'M PLUS 1p',sans-serif; padding:0; line-height:1; }
 .lv-btn:hover { color:var(--accent); }
@@ -390,9 +397,35 @@ select.filter-sel { cursor:pointer; }
   .lv-btn { position:relative; width:34px; height:34px; font-size:1rem; }
   .lv-btn::after { content:''; position:absolute; inset:-5px; } /* 見た目より少し広く反応させる */
   .lv-val { font-size:1.05rem; }
-  .awaken-link { width:fit-content; padding:6px 12px 6px 0; margin:-2px 0 4px; }
+  .awaken-btn::after { content:''; position:absolute; inset:-9px -3px; }
   .text-btn { min-height:36px; }
 }
+
+/* カードが1列に並ぶ幅では、ステータスとスキルLvを1行に、覚醒元・覚醒先をキャラ名の横に置く */
+@media(max-width:433px){
+  .grid { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .card { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; padding:12px 14px; }
+  .card-top, .awaken-row, .card .status-select { grid-column:1/-1; }
+  .card .awaken-row { justify-content:flex-end; margin:-28px 52px 6px 0; pointer-events:none; }
+  .card .awaken-row:empty { display:none; }
+  .awaken-btn { pointer-events:auto; }
+  .card .status-select:is([data-v="list"], [data-v="bench"]):not(:has(~ .skill-none)) { grid-column:1; }
+  .card .skill-lv-wrap { grid-column:2; margin-top:0; }
+  .card .skill-lv-label { margin-right:8px; }
+  .card .lv-stepper { gap:3px; }
+  .guest .card .status-select { grid-column:1/-1 !important; }
+}
+
+/* 上に戻る */
+.to-top {
+  position:fixed; right:16px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:80; width:48px; height:48px;
+  display:flex; align-items:center; justify-content:center; border:none; border-radius:12px;
+  background:var(--accent); color:#fff; box-shadow:0 4px 14px rgba(26,39,68,.28); cursor:pointer;
+  opacity:0; visibility:hidden; transition:opacity .2s, visibility .2s;
+}
+.to-top.show { opacity:1; visibility:visible; }
+.picking .to-top { bottom:calc(86px + env(safe-area-inset-bottom)); }
+.picking-bulk .to-top { bottom:calc(134px + env(safe-area-inset-bottom)); }
 
 /* 保存インジケーター */
 .save-indicator { font-size:.68rem; color:var(--text-muted); display:flex; align-items:center; gap:4px; }
@@ -575,6 +608,9 @@ select.filter-sel { cursor:pointer; }
       <div id="awaken-modal-content"></div>
     </div>
   </div>
+  <button type="button" class="to-top" id="to-top" aria-label="上に戻る" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
   <div id="load-sentinel" style="height:40px;"></div>
 </main>
 
@@ -1178,8 +1214,8 @@ function buildCardHTML(c) {
     <div class="awaken-row">${(()=>{
       const fromCard = awakenFromMap[c.id];
       const lines = [];
-      if (fromCard) lines.push(`<div class="awaken-hint awaken-link" onclick="openAwakenModal('${fromCard.id}','覚醒元')">← 覚醒元: ${esc(fromCard.name)}</div>`);
-      if (awakenCard) lines.push(`<div class="awaken-hint awaken-link" onclick="openAwakenModal('${awakenCard.id}','覚醒先')">→ 覚醒先: ${esc(awakenCard.name)}</div>`);
+      if (fromCard) lines.push(`<button type="button" class="awaken-btn" onclick="openAwakenModal('${fromCard.id}','覚醒元')">覚醒元</button>`);
+      if (awakenCard) lines.push(`<button type="button" class="awaken-btn" onclick="openAwakenModal('${awakenCard.id}','覚醒先')">覚醒先</button>`);
       return lines.join('');
     })()}</div>
     <select class="status-select" data-v="${status}" onchange="changeStatus('${c.id}',this)" ${!currentUser ? 'disabled title="ログインすると変更できます"' : ''}>
@@ -1940,6 +1976,21 @@ document.addEventListener('keydown', e => {
   toggleHeaderMenu(false);
   document.getElementById('header-menu-btn').focus();
 });
+
+// =====================================================
+// 上に戻るボタン — 下まで見たあと、上にスクロールしたときだけ出す
+// =====================================================
+let scrollEdge = 0; // 向きを変えた位置
+let lastScrollY = 0;
+let scrollingUp = false;
+window.addEventListener('scroll', () => {
+  const y = Math.max(0, window.scrollY);
+  const button = document.getElementById('to-top');
+  if (y !== lastScrollY && (y < lastScrollY) !== scrollingUp) { scrollingUp = !scrollingUp; scrollEdge = lastScrollY; }
+  lastScrollY = y;
+  if (y < window.innerHeight) button.classList.remove('show');
+  else if (Math.abs(y - scrollEdge) > 40) button.classList.toggle('show', scrollingUp);
+}, { passive: true });
 
 // =====================================================
 // 起動 — ログイン状態を復元
