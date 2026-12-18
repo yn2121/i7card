@@ -53,16 +53,17 @@ main { max-width:700px; margin:0 auto; padding:28px 16px; }
 }
 .section-body p + p { margin-top:10px; }
 
+/* 補足：箱に入れず、線と小さめの文字で本文と分ける */
 .note {
-  background:#f0f4fb; border-radius:8px; padding:14px 18px;
+  border-top:1px solid var(--surface2); padding-top:12px;
   font-size:.82rem; line-height:1.8; color:var(--text-muted);
-  margin-top:12px;
+  margin-top:14px;
 }
 
-.mode-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-@media(max-width:480px){ .mode-grid { grid-template-columns:1fr; } }
-.mode-card {
-  border-radius:8px; padding:14px 16px; background:#f0f4fb;
+.mode-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; }
+@media(max-width:480px){
+  .mode-grid { grid-template-columns:1fr; }
+  .mode-card + .mode-card { border-top:1px solid var(--surface2); margin-top:14px; padding-top:14px; }
 }
 .mode-card-title { font-size:.82rem; font-weight:700; margin-bottom:8px; color:var(--text); }
 .mode-card ul { font-size:.8rem; line-height:1.9; padding-left:1.2em; color:var(--text); }

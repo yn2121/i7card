@@ -120,7 +120,7 @@ main { max-width:1060px; margin:0 auto; padding:20px 16px; }
 .login-screen .logo-big { font-family:'Rajdhani',sans-serif; font-size:2.2rem; font-weight:700; color:var(--accent); letter-spacing:.02em; margin-bottom:6px; }
 .login-screen p { font-size:.83rem; color:var(--text-muted); margin-bottom:28px; line-height:1.7; }
 .login-divider { font-size:.7rem; color:var(--text-muted); margin:16px 0; }
-.privacy-note { font-size:.72rem; color:var(--text-muted); line-height:1.7; background:#f0f4fb; border-radius:8px; padding:12px 14px; margin-bottom:16px; text-align:left; }
+.privacy-note { font-size:.72rem; color:var(--text-muted); line-height:1.7; text-align:left; border-top:1px solid var(--surface2); padding-top:16px; margin-bottom:22px; }
 .privacy-note a { color:var(--accent); text-decoration:none; }
 .privacy-note a:hover { text-decoration:underline; }
 .login-screen .login-note { font-size:.72rem; margin:16px 0 8px; }
@@ -480,7 +480,7 @@ select.filter-sel { cursor:pointer; }
     <div class="logo-big">i7card manager</div>
     <p>Googleアカウントでログインすると<br>どの端末からでも所持データが同期されます</p>
     <p class="login-message" id="login-message" role="status"></p>
-    <div class="privacy-note">ログインで使うのは<strong>お名前とユーザーID</strong>のみです。<br>メールアドレスはGoogleから届くデータに含まれますが、使用も保存もしません。<br>パスワードやドライブの中身は取得できません。<br><a href="about.html" target="_blank">詳しくはこちら →</a></div>
+    <div class="privacy-note">ログインで使うのは<strong>お名前とユーザーID</strong>のみです。<br>メールアドレスはGoogleから届くデータに含まれますが、<span class="nb">使用も保存もしません。</span><br>パスワードやドライブの中身は取得できません。<br><a href="about.html" target="_blank">詳しくはこちら →</a></div>
     <button class="btn-google" onclick="loginWithGoogle()">
       <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
       Googleでログイン
