@@ -134,11 +134,11 @@ main { max-width:1060px; margin:0 auto; padding:20px 16px; }
 .btn-guest { min-height:44px; width:100%; justify-content:center; color:var(--text-muted); font-size:.82rem; }
 
 /* プログレス */
-.progress-section { background:var(--surface); border-radius:10px; padding:16px 20px; margin-bottom:18px; }
-.progress-stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; align-items:center; }
-.p-chip { font-size:.75rem; display:flex; align-items:center; gap:4px; }
-.p-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
-.progress-bar { height:7px; background:var(--surface2); border-radius:4px; overflow:hidden; display:flex; }
+.progress-section { margin-bottom:14px; }
+.progress-stats { display:flex; align-items:baseline; margin-bottom:8px; }
+.p-filled { font-size:.8rem; color:var(--text-muted); }
+.p-filled b { margin-right:3px; font-family:'Rajdhani',sans-serif; font-size:1.2rem; font-weight:700; color:var(--text); }
+.progress-bar { height:10px; background:#d5deeb; border-radius:5px; overflow:hidden; display:flex; }
 .progress-seg { height:100%; transition:width .4s ease; }
 .pct-text { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; color:var(--accent); margin-left:auto; letter-spacing:.05em; }
 
@@ -186,12 +186,14 @@ input[type=text].search, select.filter-sel {
   outline:none;
 }
 input[type=text].search { flex:1; min-width:160px; }
+@media(max-width:359px){ .toolbar { flex-wrap:nowrap; } .toolbar input[type=text].search { min-width:0; } .toolbar .btn-sm { padding:0 9px; } } /* 小さいスマホでも並び順ボタンを同じ行に */
 input[type=text].search:focus, select.filter-sel:focus { box-shadow:0 0 0 2px var(--accent); }
 select.filter-sel { cursor:pointer; }
 
 /* タブ */
-.status-tabs { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
-.stab { padding:5px 13px; border-radius:20px; font-size:.73rem; cursor:pointer; border:1.5px solid transparent; background:var(--surface); color:var(--text-muted); transition:all .15s; user-select:none; }
+.status-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:16px; }
+@media(min-width:800px){ .status-tabs { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+.stab { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:50px; padding:5px 12px; border-radius:8px; font-size:.72rem; line-height:1.4; white-space:nowrap; cursor:pointer; background:var(--surface); color:var(--text-muted); transition:background .15s; user-select:none; }
 .stab.active { font-weight:600; }
 .stab[data-s=""].active        { background:#c5d6f2; color:#1f4585; }
 .stab[data-s="list"].active    { background:#f9cdcd; color:#8f2727; }
@@ -199,8 +201,14 @@ select.filter-sel { cursor:pointer; }
 .stab[data-s="bench"].active   { background:#fbe08c; color:#664800; }
 .stab[data-s="viewed"].active  { background:#bfdcf8; color:#194d80; }
 .stab[data-s="unseen"].active  { background:#cdd5df; color:#3d4753; }
-.stab.active .cnt-badge { background:rgba(255,255,255,.6); }
-.cnt-badge { background:rgba(0,0,0,.1); border-radius:10px; padding:0 5px; font-size:.74rem; font-family:'Rajdhani',sans-serif; }
+.cnt-badge { display:flex; align-items:center; gap:5px; font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; line-height:1.2; color:var(--text); }
+.stab:not([data-s=""]) .cnt-badge::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--c); }
+.stab[data-s="list"]   { --c:var(--s-list); }
+.stab[data-s="awake"]  { --c:var(--s-awake); }
+.stab[data-s="bench"]  { --c:var(--s-bench); }
+.stab[data-s="viewed"] { --c:var(--s-viewed); }
+.stab[data-s="unseen"] { --c:#c9d2de; }
+.stab[data-s="unseen"].active { --c:#fff; } /* 選んだときの背景と同じ色にならないように */
 
 /* グリッド */
 .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:11px; }
@@ -290,7 +298,7 @@ select.filter-sel { cursor:pointer; }
   #bulk-start-btn:hover { background:#cfdcf0; }
 }
 .picking .list-tools, .guest .list-tools { display:none; }
-.picking-bulk .status-tabs { display:flex; }
+.picking-bulk .status-tabs { display:grid; }
 .card-status { display:inline-block; margin-top:6px; padding:2px 8px; border-radius:6px; font-size:.7rem; white-space:nowrap; }
 .bulk-title { font-weight:700; margin-bottom:16px; padding-right:28px; }
 .bulk-list { display:flex; flex-direction:column; gap:8px; }
@@ -391,7 +399,6 @@ select.filter-sel { cursor:pointer; }
   .toolbar .search, .pick-form .search, .pick-form .btn { height:42px; }
   .toolbar .btn-sm { height:38px; padding:0 12px; }
   .ftag { display:flex; align-items:center; justify-content:center; min-height:36px; padding:0; }
-  .stab { display:flex; align-items:center; gap:5px; min-height:36px; padding:0 13px; }
   .status-select { min-height:40px; font-size:.8rem; }
   .lv-stepper { gap:8px; }
   .lv-btn { position:relative; width:34px; height:34px; font-size:1rem; }
@@ -1362,8 +1369,7 @@ function updateProgress() {
     { key:'unseen', color:'#e5e7eb',         label:'未所持未閲覧' },
   ];
   document.getElementById('prog-stats').innerHTML =
-    segs.map(s => `<div class="p-chip"><div class="p-dot" style="background:${s.color}"></div>${s.label} <strong>${counts[s.key]}</strong></div>`).join('') +
-    `<div class="pct-text">${pct}%</div>`;
+    `<div class="p-filled"><b>${filled}</b>/ ${total}枚</div><div class="pct-text">${pct}%</div>`; // 枚数ごとの内訳はタブに出す
   document.getElementById('prog-bar').innerHTML =
     segs.map(s => `<div class="progress-seg" style="width:${counts[s.key]/total*100}%;background:${s.color}"></div>`).join('');
 }
