@@ -316,7 +316,7 @@ select.filter-sel { cursor:pointer; }
 .ex-card { background:#fff; border-radius:8px; padding:7px 9px; }
 .ex-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
 .ex-id { font-size:19px; line-height:22px; color:#2a5298; }
-.ex-rare { width:36px; height:17px; line-height:17px; border-radius:4px; font-size:11px; text-align:center; color:#fff; flex-shrink:0; }
+.ex-rare { width:36px; height:17px; line-height:17px; border-radius:4px; font-size:11px; text-align:center; flex-shrink:0; }
 .ex-name { font-size:13px; font-weight:700; overflow-wrap:anywhere; }
 .ex-chara { font-size:12.5px; color:#5a6e98; }
 .ex-large .ex-card { padding:14px 16px; }
@@ -377,8 +377,8 @@ select.filter-sel { cursor:pointer; }
   /* 横に並ぶときは、隣のカードと高さがずれないように場所だけ残す */
   #card-grid:is([data-tab=""], [data-tab="list"], [data-tab="bench"]) .status-select:not([data-v="list"], [data-v="bench"]) ~ .skill-lv-wrap { display:flex; visibility:hidden; }
 }
-/* ゲストはスキルLvを使えないので、場所も残さない */
-.guest #card-grid .skill-lv-wrap { display:none !important; }
+/* ゲストの画面とカードを選ぶ画面はスキルLvを使わないので、場所も残さない */
+:is(.guest, .picking) #card-grid .skill-lv-wrap { display:none !important; }
 .lv-stepper { display:flex; align-items:center; gap:4px; }
 .lv-btn { width:22px; height:22px; border-radius:5px; border:none; background:var(--surface2); color:var(--text); cursor:pointer; font-size:.85rem; display:flex; align-items:center; justify-content:center; transition:all .15s; font-family:'M PLUS 1p',sans-serif; padding:0; line-height:1; }
 .lv-btn:hover { color:var(--accent); }
@@ -1537,7 +1537,7 @@ function shortName(chara) { return SHORT_NAMES[chara] || chara; }
 
 function buildExportHTML(page, pageNo, pageCount, total) {
   const { label } = EXPORT_TYPES[exportOpt.type];
-  const badge = rarity => `<span class="ex-rare" style="background:${RARITY_COLORS[rarity] || '#9ca3af'}">${esc(rarity)}</span>`;
+  const badge = rarity => `<span class="ex-rare badge-${esc(rarity)}">${esc(rarity)}</span>`;
 
   let body;
   if (exportOpt.style === 'card') {
@@ -1545,14 +1545,14 @@ function buildExportHTML(page, pageNo, pageCount, total) {
     body = `<div class="ex-grid${cols < 4 ? ' ex-large' : ''}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${page.map(c => `
       <div class="ex-card">
         <div class="ex-top"><span class="ex-id">${esc(c.id)}</span>${badge(c.rarity)}</div>
-        <div class="ex-name">${esc(c.name)}</div>
+        <div class="ex-name">${nameHTML(c.name)}</div>
         <div class="ex-chara">${esc(c.chara)}</div>
       </div>`).join('')}</div>`;
   } else {
     body = `<div class="ex-groups">${page.map(g => `
       <div class="ex-group">
         ${badge(g.rarity)}
-        <div class="ex-name">${esc(g.name)}</div>
+        <div class="ex-name">${nameHTML(g.name)}</div>
         <div class="ex-members" style="grid-template-columns:repeat(${g.cols},minmax(0,1fr))">${g.cards.map(c =>
           `<div><b>${esc(c.id)}</b>${esc(shortName(c.chara))}</div>`).join('')}</div>
       </div>`).join('')}</div>`;
