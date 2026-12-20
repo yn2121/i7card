@@ -438,7 +438,8 @@ select.filter-sel { cursor:pointer; }
 .save-indicator { font-size:.72rem; color:var(--text-muted); display:flex; align-items:center; gap:4px; }
 .save-dot { width:6px; height:6px; border-radius:50%; background:#d1d5db; }
 .save-dot:not(.saving, .saved, .error) { display:none; }
-.offline-note { margin:0 0 12px; padding:10px 14px; border-radius:10px; background:#fdf1c7; color:#664800; font-size:.8rem; line-height:1.6; text-wrap:pretty; word-break:auto-phrase; }
+.offline-note { margin:0 0 12px; padding:10px 14px; border-radius:10px; background:#fdf1c7; color:#664800; font-size:.8rem; line-height:1.6; }
+.offline-note span { display:inline-block; }
 .offline-note[hidden] { display:none; }
 .save-dot.saving { background:#f59e0b; animation:pulse .6s infinite; }
 .save-dot.saved  { background:#10b981; }
@@ -739,9 +740,11 @@ function updateOfflineNote() {
   const el = document.getElementById('offline-note');
   const show = serverDown && masterCards.length > 0;
   el.hidden = !show;
-  if (show) el.textContent = currentUser
-    ? 'サーバーに接続できません。入力した内容は端末に残り、接続が戻ったら自動で保存されます。'
-    : 'サーバーに接続できません。前回読み込んだカードを表示しています。';
+  // 文節の途中で改行しないよう、ひとまとまりずつ並べる（iPhoneは自動では区切らないため）
+  if (show) el.innerHTML = (currentUser
+    ? ['サーバーに', '接続できません。', '入力した内容は', '端末に残り、', '接続が戻ったら', '自動で保存されます。']
+    : ['サーバーに', '接続できません。', '前回読み込んだ', 'カードを', '表示しています。']
+  ).map(t => `<span>${t}</span>`).join('');
 }
 
 function reconnect() {
