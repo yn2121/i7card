@@ -438,6 +438,8 @@ select.filter-sel { cursor:pointer; }
 .save-indicator { font-size:.72rem; color:var(--text-muted); display:flex; align-items:center; gap:4px; }
 .save-dot { width:6px; height:6px; border-radius:50%; background:#d1d5db; }
 .save-dot:not(.saving, .saved, .error) { display:none; }
+.offline-note { margin:0 0 12px; padding:10px 14px; border-radius:10px; background:#fdf1c7; color:#664800; font-size:.8rem; line-height:1.6; text-wrap:pretty; word-break:auto-phrase; }
+.offline-note[hidden] { display:none; }
 .save-dot.saving { background:#f59e0b; animation:pulse .6s infinite; }
 .save-dot.saved  { background:#10b981; }
 .save-dot.error  { background:#ef4444; }
@@ -504,6 +506,7 @@ select.filter-sel { cursor:pointer; }
 <!-- メイン -->
 <main id="main-content" style="display:none">
   <div class="filter-restore-bar" id="filter-restore-bar" onclick="restoreFilters()" style="display:none">← フィルターに戻る</div>
+  <div class="offline-note" id="offline-note" role="status" hidden></div>
   <div class="progress-section">
     <div class="progress-stats" id="prog-stats"></div>
     <div class="progress-bar" id="prog-bar"></div>
@@ -710,6 +713,43 @@ async function handleCredential(response) {
   onLogin();
 }
 
+// 読み込みは、一瞬の不調ならやり直せば通るので、2.5秒おきに3回までやり直す
+async function withRetry(fn) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); }
+    catch (err) {
+      if (err.code === 'auth' || i >= 3) throw err;
+      await new Promise(done => setTimeout(done, 2500));
+    }
+  }
+}
+
+// サーバーにつながらないあいだは、画面の上で知らせる。つながったら自動で消す
+let serverDown = false;
+let reconnectTimer = null;
+
+function setServerDown(down) {
+  serverDown = down;
+  clearInterval(reconnectTimer);
+  if (down) reconnectTimer = setInterval(reconnect, 30000);
+  updateOfflineNote();
+}
+
+function updateOfflineNote() {
+  const el = document.getElementById('offline-note');
+  const show = serverDown && masterCards.length > 0;
+  el.hidden = !show;
+  if (show) el.textContent = currentUser
+    ? 'サーバーにつながりません。入力した内容は端末に残り、つながったら自動で保存されます。'
+    : 'サーバーにつながりません。前回読み込んだカードを表示しています。';
+}
+
+function reconnect() {
+  if (document.visibilityState === 'hidden') return;
+  fetchCards();
+  if (currentUser && !myDataLoaded) fetchServerData();
+}
+
 // GASとの通信。ログインが無効なら code:'auth' のエラーを投げる
 async function callApi(body, keepalive = false) {
   const res  = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(body), keepalive });
@@ -795,9 +835,12 @@ async function fetchCards(isUpdate = false) {
     document.getElementById('card-grid').innerHTML = loadingHTML('カードデータを更新中...');
   }
   try {
-    const res  = await fetch(`${GAS_URL}?action=cards`);
-    const data = await res.json();
-    if (data.error) throw new Error(data.error);
+    const data = await withRetry(async () => {
+      const res  = await fetch(`${GAS_URL}?action=cards`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      return data;
+    });
 
     const cards = (data.cards || []).map(row => ({
       id:       String(row[COL.id]     || ''),
@@ -811,6 +854,7 @@ async function fetchCards(isUpdate = false) {
     const changed = JSON.stringify(cards) !== JSON.stringify(masterCards);
     cardsError = '';
     setCards(cards, updatedAt);
+    setServerDown(false);
     if (isUpdate) render(); else if (changed) renderInPlace();
     try {
       localStorage.setItem(MASTER_KEY, JSON.stringify(cards));
@@ -819,6 +863,7 @@ async function fetchCards(isUpdate = false) {
   } catch (err) {
     if (isUpdate) alert(`カードを更新できませんでした。\n${err.message}`);
     cardsError = err.message;
+    setServerDown(true);
     if (isUpdate || !masterCards.length) render(); // 前回の一覧があれば、それを表示したままにする
   }
 }
@@ -904,9 +949,10 @@ async function fetchServerData() {
   const isRefresh = myDataLoaded; // 読み込み済みなら、他の端末の変更を取り込むだけ
   if (!isRefresh) setSaveState('saving');
   try {
-    const data = await callApi({ action: 'load', token: user.token });
+    const data = await withRetry(() => callApi({ action: 'load', token: user.token }));
     if (currentUser !== user) return; // 待っている間にログアウトした
     lastSyncAt = Date.now();
+    if (serverDown) setServerDown(false);
     if (isRefresh && countAtStart !== changeCount) return; // 通信中に変更したので、古い内容で戻さない
     const latest  = Object.assign({}, data.myData || {}, pending); // サーバーの内容 + 未保存の変更
     const changed = !isSameData(myData, latest);
@@ -921,6 +967,7 @@ async function fetchServerData() {
     if (currentUser !== user) return;
     if (err.code === 'auth') { requireLogin(RELOGIN_MESSAGE); return; }
     if (!isRefresh) setSaveState('error');
+    setServerDown(true);
     if (!myDataReady) { myDataError = true; render(); }
   }
 }
@@ -965,11 +1012,13 @@ async function doSave(urgent) {
     // 送信できた変更だけ未保存リストから外す
     Object.keys(sent).forEach(k => { if (pending[k] === sent[k]) delete pending[k]; });
     persistLocal();
+    if (serverDown) setServerDown(false);
     setSaveState(Object.keys(pending).length ? 'saving' : 'saved');
   } catch (err) {
     if (currentUser !== user) return;
     setSaveState('error');
     if (err.code === 'auth') { requireLogin(RELOGIN_MESSAGE); return; }
+    setServerDown(true);
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => doSave(false), 15000); // 15秒後に再試行
   } finally {
@@ -1257,6 +1306,7 @@ function retryLoad() {
 }
 
 function render() {
+  updateOfflineNote();
   updateCounts(); updateProgress(); updateFilterSummary();
   filteredList = getFiltered();
   updatePickBar();
