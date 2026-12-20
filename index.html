@@ -724,7 +724,7 @@ async function withRetry(fn) {
   }
 }
 
-// サーバーにつながらないあいだは、画面の上で知らせる。繋がったら自動で消す
+// サーバーにつながらないあいだは、画面の上で知らせる。接続が戻ったら自動で消す
 let serverDown = false;
 let reconnectTimer = null;
 
@@ -740,8 +740,8 @@ function updateOfflineNote() {
   const show = serverDown && masterCards.length > 0;
   el.hidden = !show;
   if (show) el.textContent = currentUser
-    ? 'サーバーに繋がりません。入力した内容は端末に残り、繋がったら自動で保存されます。'
-    : 'サーバーに繋がりません。前回読み込んだカードを表示しています。';
+    ? 'サーバーに接続できません。入力した内容は端末に残り、接続が戻ったら自動で保存されます。'
+    : 'サーバーに接続できません。前回読み込んだカードを表示しています。';
 }
 
 function reconnect() {
