@@ -191,18 +191,20 @@ input[type=text].search:focus, select.filter-sel:focus { box-shadow:0 0 0 2px va
 select.filter-sel { cursor:pointer; }
 
 /* タブ */
-.status-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:16px; }
+.status-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; padding:4px; border-radius:10px; background:var(--surface); margin-bottom:16px; }
 @media(min-width:800px){ .status-tabs { grid-template-columns:repeat(6,minmax(0,1fr)); } }
-.stab { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:50px; padding:5px 12px; border-radius:8px; font-size:.72rem; line-height:1.4; white-space:nowrap; cursor:pointer; background:var(--surface); color:var(--text-muted); transition:background .15s; user-select:none; }
+.stab { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:40px; padding:3px 10px; border-radius:8px; font-size:.72rem; line-height:1.25; white-space:nowrap; cursor:pointer; background:var(--surface); color:var(--text-muted); transition:background .15s; user-select:none; }
 .stab.active { font-weight:600; }
+@media(hover:hover){ .stab:not(.active):hover { background:var(--bg); } }
 .stab[data-s=""].active        { background:#c5d6f2; color:#1f4585; }
 .stab[data-s="list"].active    { background:#f9cdcd; color:#8f2727; }
 .stab[data-s="awake"].active   { background:#fbd3ba; color:#863a0d; }
 .stab[data-s="bench"].active   { background:#fbe08c; color:#664800; }
 .stab[data-s="viewed"].active  { background:#bfdcf8; color:#194d80; }
 .stab[data-s="unseen"].active  { background:#cdd5df; color:#3d4753; }
-.cnt-badge { display:flex; align-items:center; gap:5px; font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; line-height:1.2; color:var(--text); }
-.stab:not([data-s=""]) .cnt-badge::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--c); }
+.cnt-badge { display:flex; align-items:center; gap:5px; font-family:'Rajdhani',sans-serif; font-size:.95rem; font-weight:600; line-height:1.15; color:var(--text); }
+.cnt-badge::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--c); }
+.stab[data-s=""]       { --c:var(--accent); }
 .stab[data-s="list"]   { --c:var(--s-list); }
 .stab[data-s="awake"]  { --c:var(--s-awake); }
 .stab[data-s="bench"]  { --c:var(--s-bench); }
