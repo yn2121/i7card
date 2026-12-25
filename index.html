@@ -440,11 +440,12 @@ select.filter-sel { cursor:pointer; }
 /* 保存インジケーター */
 .save-indicator { font-size:.72rem; color:var(--text-muted); display:flex; align-items:center; gap:4px; }
 .save-dot { width:6px; height:6px; border-radius:50%; background:#d1d5db; }
-.save-dot:not(.saving, .saved, .error) { display:none; }
+.save-dot:not(.reading, .saving, .saved, .error) { display:none; }
 .offline-note { margin:0 0 12px; padding:10px 14px; border-radius:10px; background:#fdf1c7; color:#664800; font-size:.8rem; line-height:1.6; }
 .offline-note span { display:inline-block; }
 .offline-note[hidden] { display:none; }
 .save-dot.saving { background:#f59e0b; animation:pulse .6s infinite; }
+.save-dot.reading { background:#9aa7b8; animation:pulse .6s infinite; }
 .save-dot.saved  { background:#10b981; }
 .save-dot.error  { background:#ef4444; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
@@ -953,7 +954,7 @@ async function fetchServerData() {
   const user = currentUser;
   const countAtStart = changeCount;
   const isRefresh = myDataLoaded; // 読み込み済みなら、他の端末の変更を取り込むだけ
-  if (!isRefresh) setSaveState('saving');
+  if (!isRefresh) setSaveState('reading');
   try {
     const data = await withRetry(() => callApi({ action: 'load', token: user.token }));
     if (currentUser !== user) return; // 待っている間にログアウトした
@@ -1037,7 +1038,7 @@ function setSaveState(state) {
   const dot  = document.getElementById('save-dot');
   const text = document.getElementById('save-text');
   dot.className = 'save-dot' + (state ? ' ' + state : '');
-  text.textContent = state === 'saving' ? '保存中...' : state === 'saved' ? '保存済み' : state === 'error' ? '保存失敗' : '';
+  text.textContent = state === 'reading' ? '読み込み中...' : state === 'saving' ? '保存中...' : state === 'saved' ? '保存済み' : state === 'error' ? '保存失敗' : '';
 }
 
 // =====================================================
@@ -1353,7 +1354,7 @@ function changeStatus(id, sel) {
 
 function updateListTools() {
   document.body.classList.toggle('guest', !currentUser);
-  document.getElementById('list-count').textContent = `${filteredList.length}枚を表示中`;
+  document.getElementById('list-count').textContent = countsReady() ? `${filteredList.length}枚を表示中` : '';
 }
 
 // 今の表示条件から外れたカードだけを取り除く（見ている位置は変えない）
@@ -1400,7 +1401,14 @@ function changeLv(id, max, delta, btn) {
 // =====================================================
 // カウント・進捗
 // =====================================================
+// カードと所持データがそろうまでは、0 などの仮の数字を出さない
+function countsReady() { return masterCards.length > 0 && (!currentUser || myDataReady); }
+
 function updateCounts() {
+  if (!countsReady()) {
+    document.querySelectorAll('.status-tabs .cnt-badge').forEach(el => el.textContent = '–');
+    return;
+  }
   const counts = { list:0, awake:0, bench:0, viewed:0, unseen:0 };
   masterCards.forEach(c => { counts[myData[c.id] || 'unseen']++; });
   document.getElementById('cnt-all').textContent = masterCards.length;
@@ -1412,7 +1420,11 @@ function updateCounts() {
 
 function updateProgress() {
   const total = masterCards.length;
-  if (!total) return;
+  if (!countsReady()) { // 行の高さは先に取っておき、そろったときに下がずれないようにする
+    document.getElementById('prog-stats').innerHTML = `<div class="p-filled"><b>–</b>/ ${total || '–'}枚</div>`;
+    document.getElementById('prog-bar').innerHTML = '';
+    return;
+  }
   const counts = { list:0, awake:0, bench:0, viewed:0, unseen:0 };
   masterCards.forEach(c => { counts[myData[c.id] || 'unseen']++; });
   const filled = counts.list + counts.awake + counts.bench + counts.viewed;
