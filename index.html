@@ -235,9 +235,9 @@ select.filter-sel { cursor:pointer; }
 .badge-SR { background:linear-gradient(135deg,#e3e8ed,#b4bdc7,#dde2e7); color:#2d3743; }
 .badge-SSR{ background:linear-gradient(135deg,#f8e79b,#e3b93c,#f5d766); color:#4d3600; }
 .badge-UR { background:linear-gradient(135deg,#b9ecfb,#62c6ee,#a5e4f8); color:#0a3a57; }
-.awaken-row { display:flex; gap:6px; height:22px; margin:auto 0 8px; } /* ここから下をカードの下側にそろえる */
-.awaken-btn { position:relative; padding:0 8px; border:none; border-radius:6px; background:var(--surface2); color:var(--accent); font:500 .72rem/22px 'M PLUS 1p',sans-serif; white-space:nowrap; cursor:pointer; }
-.awaken-btn:hover { background:#d5e0f1; }
+.awaken-row { display:flex; gap:12px; height:22px; margin:auto 0 8px; } /* ここから下をカードの下側にそろえる */
+.awaken-btn { position:relative; padding:0 2px; border:none; border-radius:4px; background:none; color:var(--accent); font:500 .72rem/22px 'M PLUS 1p',sans-serif; white-space:nowrap; cursor:pointer; }
+.awaken-btn:hover { text-decoration:underline; text-underline-offset:3px; } /* バッジに見えないよう面は敷かず、矢印で行き先を示す */
 .awaken-modal-title { font-size:.76rem; color:var(--text-muted); margin:-4px 0 14px; }
 #awaken-modal-content .card-top { margin-bottom:12px; gap:10px; }
 .modal-overlay {
@@ -1277,8 +1277,8 @@ function buildCardHTML(c) {
     <div class="awaken-row">${(()=>{
       const fromCard = awakenFromMap[c.id];
       const lines = [];
-      if (fromCard) lines.push(`<button type="button" class="awaken-btn" onclick="openAwakenModal('${fromCard.id}','覚醒元')">覚醒元</button>`);
-      if (awakenCard) lines.push(`<button type="button" class="awaken-btn" onclick="openAwakenModal('${awakenCard.id}','覚醒先')">覚醒先</button>`);
+      if (fromCard) lines.push(`<button type="button" class="awaken-btn" onclick="openAwakenModal('${fromCard.id}','覚醒元')" aria-label="覚醒元のカードを開く">← 覚醒元</button>`);
+      if (awakenCard) lines.push(`<button type="button" class="awaken-btn" onclick="openAwakenModal('${awakenCard.id}','覚醒先')" aria-label="覚醒先のカードを開く">覚醒先 →</button>`);
       return lines.join('');
     })()}</div>
     <select class="status-select" data-v="${status}" onchange="changeStatus('${c.id}',this)" ${!currentUser ? 'disabled title="ログインすると変更できます"' : ''}>
