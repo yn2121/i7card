@@ -827,8 +827,25 @@ function showLoginScreen() {
   document.getElementById('login-btn').style.display = 'none';
 }
 
-function logout() {
-  if (!confirm('ログアウトしますか？')) return;
+// 未保存の変更をすぐに保存する。つながらないときは、長く待たせずにあきらめる
+async function flushPending(limit = 8000) {
+  const end = Date.now() + limit;
+  while (currentUser && Object.keys(pending).length && Date.now() < end) {
+    if (saving) { await new Promise(done => setTimeout(done, 100)); continue; } // 送信中のものを待つ
+    await Promise.race([doSave(false), new Promise(done => setTimeout(done, end - Date.now()))]);
+    if (serverDown) break;
+  }
+}
+
+let loggingOut = false;
+
+async function logout() {
+  if (loggingOut || !confirm('ログアウトしますか？')) return;
+  loggingOut = true;
+  try { await flushPending(); } finally { loggingOut = false; }
+  if (!currentUser) return; // 保存中にログインの期限切れが分かり、もうログイン画面に戻っている
+  if (Object.keys(pending).length &&
+      !confirm('サーバーに接続できず、保存できていない変更があります。\n変更はこの端末に残り、次にこの端末でログインすると保存されます。\nログアウトしますか？')) return;
   callApi({ action: 'logout', token: currentUser.token }, true).catch(() => {});
   window.google?.accounts?.id?.disableAutoSelect();
   requireLogin('');
@@ -2063,6 +2080,12 @@ function toggleHeaderMenu(open) {
 document.addEventListener('click', e => {
   if (e.target.closest('#header-menu-btn')) return;
   if (!e.target.closest('#header-menu') || e.target.closest('.header-right .btn')) toggleHeaderMenu(false);
+});
+// 小窓は Esc キーでも閉じられる
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const modal = document.querySelector('.modal-overlay.open');
+  if (modal) modal.querySelector('.modal-close').click();
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !document.getElementById('header-menu').classList.contains('open')) return;

@@ -12,7 +12,7 @@
 
 ```
 フロントエンド（index.html）
-  └─ GitHub Pages / Vercel で静的配信
+  └─ Vercel で静的配信
 
 バックエンド（GAS）
   ├─ カードマスター読み込み（Googleスプレッドシート）
@@ -31,7 +31,9 @@
 | `index.html` | メインアプリ本体 |
 | `about.html` | 免責事項・利用規約・プライバシー |
 | `howto.html` | 使い方ページ |
-| `i7card_gas_v5.gs` | Google Apps Script（バックエンド） |
+| `vendor/` | 画像出力に使う部品（html2canvas） |
+
+バックエンドのGoogle Apps Script（`i7card_gas_v5.gs`）は、このリポジトリには置いていない。
 
 ---
 
@@ -85,7 +87,7 @@ const CLIENT_ID       = '（管理者のみ）'; // index.html の client_id と
 | 列 | 内容 |
 |---|---|
 | A | GoogleユーザーID |
-| B | 所持データJSON `{"001":"list","002":"bench",...}` |
+| B | 所持データJSON `{"1":"list","1_lv":2,"2":"bench",...}` |
 
 ---
 
@@ -109,7 +111,7 @@ const CLIENT_ID       = '（管理者のみ）'; // index.html の client_id と
 | R | 銅 | `#a0673a` |
 | SR | 銀 | `#a0a8b0` |
 | SSR | 金 | `#c9a84c` |
-| UR | 水色（オーロラアニメーション） | `#4ab8e8` |
+| UR | 水色 | `#4ab8e8` |
 
 ---
 
@@ -121,7 +123,7 @@ const CLIENT_ID       = '（管理者のみ）'; // index.html の client_id と
 | 覚醒/お別れ済 | `#f0956a`（オレンジ） |
 | 控え室 | `#e8b84b`（黄） |
 | 未所持閲覧済 | `#64a8e8`（青） |
-| 未所持未閲覧 | `#b0b8c1`（グレー） |
+| 未所持未閲覧 | `#c9d2de`（グレー） |
 
 ---
 
@@ -180,7 +182,7 @@ const MAIN_CHARAS = [
 - フォント: M PLUS 1p（全体統一）
 - ベースカラー: `#eef2f7`（薄い青系）
 - アクセントカラー: `#2a5298`（深い青）
-- 左ボーダー装飾・絵文字は使わない（AI感が出るため）
+- 左ボーダー装飾・絵文字は使わない
 - `about.html` のデザインを基準に `howto.html` も統一
 - タイトルタグ: `【非公式】アイドリッシュセブンカード管理ツール | i7card manager`
 - ロゴ表示: `i7card manager`（変更しない）。下に小さく「非公式ファンツール」を添える
