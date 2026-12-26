@@ -61,6 +61,7 @@ main { max-width:700px; margin:0 auto; padding:28px 16px; }
   background:var(--surface); border-radius:10px; padding:18px 20px; font-size:.85rem;
   line-height:1.9; color:var(--text);
 }
+[hidden] { display:none !important; }
 .section-body p + p { margin-top:10px; }
 .section-body ul { padding-left:1.2em; margin-bottom:14px; }
 .section-body a { color:var(--accent); text-decoration:none; }
@@ -84,6 +85,23 @@ main { max-width:700px; margin:0 auto; padding:28px 16px; }
   font-size:.82rem; line-height:1.8; color:var(--text-muted);
   margin-top:14px;
 }
+
+/* データの削除 */
+.btn-delete, .delete-foot button { min-height:44px; padding:0 18px; border:none; border-radius:8px; font:500 .85rem 'M PLUS 1p',sans-serif; cursor:pointer; }
+.btn-delete { margin-top:12px; background:#fde6e6; color:#991b1b; }
+.modal-overlay { display:none; position:fixed; inset:0; z-index:1000; padding:16px 0; overflow-y:auto; background:rgba(0,0,0,.45); }
+.modal-overlay.open { display:flex; }
+.modal-box { width:min(92vw, 400px); margin:auto; padding:24px; border-radius:14px; background:var(--surface); box-shadow:0 8px 32px rgba(0,0,0,.2); font-size:.85rem; line-height:1.8; }
+.delete-title { margin-bottom:10px; font-size:1rem; font-weight:700; }
+.delete-label { display:block; margin-top:16px; }
+.delete-label input { display:block; width:100%; height:44px; margin-top:8px; padding:0 12px; border:none; border-radius:8px; background:var(--bg); color:var(--text); font:400 16px 'M PLUS 1p',sans-serif; outline:none; }
+.delete-label input:focus { box-shadow:0 0 0 2px var(--accent); }
+.delete-message { margin-top:10px; color:#991b1b; }
+.delete-message:empty { display:none; }
+.delete-foot { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+.delete-foot button { background:var(--surface2); color:var(--accent); }
+.delete-foot #delete-run { background:#b42323; color:#fff; font-weight:700; }
+.delete-foot #delete-run:disabled { background:#edf0f4; color:#7d8794; cursor:default; }
 
 footer {
   text-align:center; padding:32px 16px;
@@ -162,6 +180,17 @@ footer {
     </div>
   </div>
 
+  <!-- データの削除 -->
+  <div class="section">
+    <div class="section-title">データの削除</div>
+    <div class="section-body">
+      <p>所持ステータスとスキルLvの記録を削除できます。</p>
+      <p id="delete-guest">削除するには、<a href="index.html">カード一覧</a>でログインしてから、このページを開いてください。</p>
+      <button type="button" class="btn-delete" id="delete-open" hidden>データを削除</button>
+      <p id="delete-done" role="status" hidden><strong>データを削除しました。</strong></p>
+    </div>
+  </div>
+
   <!-- お問い合わせ -->
   <div class="section" id="contact">
     <div class="section-title">お問い合わせ</div>
@@ -181,6 +210,109 @@ footer {
 <footer>
   i7card manager（非公式） / © 2026 sy_yss2
 </footer>
+
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="delete-title" id="delete-title">データを削除しますか？</div>
+    <p><span id="delete-count"></span>記録を削除し、ログアウトします。</p>
+    <p>削除したデータは元に戻せません。</p>
+    <!-- 「削除」が訳されると入力する言葉が分からなくなるので、翻訳させない -->
+    <label class="delete-label">確認のため「<b translate="no">削除</b>」と入力してください
+      <input type="text" id="delete-word" autocomplete="off"></label>
+    <p class="delete-message" id="delete-message" role="status"></p>
+    <div class="delete-foot">
+      <button type="button" id="delete-cancel">やめる</button>
+      <button type="button" id="delete-run" disabled>削除する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// データの削除。ログインの情報は index.html と同じものを使う
+const GAS_URL  = 'https://script.google.com/macros/s/AKfycbyaJy4mSiKUbwHEcI7XCqgupA4oVaQh30WcEP9ouciUOMCjBlZuWn74RweLNUWh3dcN/exec';
+const USER_KEY = 'i7card_user';
+const $ = id => document.getElementById(id);
+let deleting = false;
+
+function getUser() {
+  try {
+    const user = JSON.parse(localStorage.getItem(USER_KEY));
+    return user?.token ? user : null;
+  } catch { return null; }
+}
+
+async function callApi(body) {
+  const res  = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!data.ok) throw Object.assign(new Error(data.error || '通信に失敗しました'), { code: data.code });
+  return data;
+}
+
+function updateSection() {
+  const user = getUser();
+  $('delete-open').hidden  = !user;
+  $('delete-guest').hidden = !!user || !$('delete-done').hidden;
+}
+
+function updateRunButton() {
+  $('delete-run').disabled = deleting || $('delete-word').value.trim() !== '削除';
+}
+
+async function openDelete() {
+  const user = getUser();
+  if (!user) { updateSection(); return; }
+  $('delete-word').value = '';
+  $('delete-count').textContent = '';
+  $('delete-message').textContent = '';
+  updateRunButton();
+  $('delete-modal').classList.add('open');
+  try { // 枚数は、分かったときだけ出す
+    const { myData } = await callApi({ action: 'load', token: user.token });
+    const count = Object.entries(myData || {}).filter(([key, value]) => !key.endsWith('_lv') && value !== 'unseen').length;
+    if (count) $('delete-count').textContent = `${count.toLocaleString()}枚分の`;
+  } catch {}
+}
+
+function closeDelete() {
+  if (!deleting) $('delete-modal').classList.remove('open');
+}
+
+async function runDelete() {
+  const user = getUser();
+  if (deleting || !user || $('delete-word').value.trim() !== '削除') return;
+  deleting = true;
+  updateRunButton();
+  $('delete-message').textContent = '';
+  $('delete-run').textContent = '削除中…';
+  let error = null;
+  try { await callApi({ action: 'delete', token: user.token }); } catch (err) { error = err; }
+  deleting = false;
+  $('delete-run').textContent = '削除する';
+  updateRunButton();
+  if (error) {
+    $('delete-message').textContent = error.code === 'auth'
+      ? 'ログインの期限が切れています。カード一覧でログインし直してください'
+      : '削除できませんでした。時間をおいてもう一度お試しください';
+    return;
+  }
+  // この端末に残っている分も消す
+  ['i7card_mydata_cache_', 'i7card_pending_', 'i7card_bulk_'].forEach(key => localStorage.removeItem(key + user.id));
+  localStorage.removeItem(USER_KEY);
+  closeDelete();
+  $('delete-done').hidden = false;
+  updateSection();
+}
+
+$('delete-open').addEventListener('click', openDelete);
+$('delete-cancel').addEventListener('click', closeDelete);
+$('delete-run').addEventListener('click', runDelete);
+$('delete-word').addEventListener('input', updateRunButton);
+$('delete-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeDelete(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing) closeDelete(); });
+window.addEventListener('storage', updateSection);
+window.addEventListener('pageshow', updateSection);
+updateSection();
+</script>
 
 </body>
 </html>

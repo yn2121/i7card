@@ -2122,7 +2122,15 @@ window.addEventListener('load', async () => {
   // ログイン済みでなくてもカードだけ先読み（ゲスト向け）
 });
 
+// 別のタブでログアウトやデータの削除をしたら、この画面もログイン画面に戻す
+function checkLogin() {
+  if (currentUser && !localStorage.getItem(USER_KEY)) requireLogin('');
+}
+window.addEventListener('storage', checkLogin);
+window.addEventListener('pageshow', checkLogin);
+
 document.addEventListener('visibilitychange', () => {
+  checkLogin();
   if (!currentUser) return;
   const hasPending = Object.keys(pending).length > 0;
   if (document.visibilityState === 'hidden') { if (hasPending) doSave(true); }
