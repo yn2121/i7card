@@ -495,17 +495,17 @@ a.btn { display:inline-flex; align-items:center; }
     <div class="logo-big">i7card manager</div>
     <p>Googleアカウントでログインすると<br>どの端末からでも所持データが同期されます</p>
     <p class="login-message" id="login-message" role="status"></p>
-    <div class="privacy-note">ログインで使うのは<strong>お名前とユーザーID</strong>のみです。<br>メールアドレスはGoogleから届くデータに含まれますが、<span class="nb">使用も保存もしません。</span><br>パスワードやドライブの中身は取得できません。<br><a href="about.html" target="_blank">詳しくはこちら →</a></div>
+    <div class="privacy-note">ログインで使用するのは<strong>お名前とユーザーID</strong>のみです。<br>メールアドレスはGoogleから届くデータに含まれますが、<span class="nb">使用も保存もしません。</span><br>パスワードやドライブの内容は取得できません。<br><a href="about.html" target="_blank">詳しくはこちら →</a></div>
     <button class="btn-google" onclick="loginWithGoogle()">
       <img src="google.svg" alt="Google">
       Googleでログイン
     </button>
     <div id="google-btn-fallback" style="display:none">
-      <p class="login-note">ログイン画面が出ないときは、こちらのボタンを押してください</p>
+      <p class="login-note">ログイン画面が表示されない場合は、こちらのボタンを押してください</p>
       <div id="google-btn" style="display:flex;justify-content:center;min-height:44px"></div>
     </div>
     <div class="login-divider">または</div>
-    <button class="btn btn-guest" onclick="loginAsGuest()">ログインせずに見る</button>
+    <button class="btn btn-guest" onclick="loginAsGuest()">ログインせずに閲覧</button>
   </div>
 </div>
 
@@ -649,7 +649,7 @@ const UPDATED_KEY = 'i7card_updatedat';
 const USER_KEY    = 'i7card_user';
 const MYDATA_KEY   = 'i7card_mydata_cache';
 const VIEW_KEY     = 'i7card_view'; // 前回のタブと並び順
-const RELOGIN_MESSAGE = '安全性を高めるため、もう一度ログインをお願いします。所持データはそのまま残っています。';
+const RELOGIN_MESSAGE = '安全性向上のため、再度ログインをお願いします。所持データは保持されています。';
 
 const SKILL_MAX = { N:0, R:0, SR:3, SSR:4, UR:5 };
 const STATUS_LABELS = {
@@ -685,7 +685,7 @@ let selectedCharas = new Set();
 // =====================================================
 function loginWithGoogle() {
   if (!window.google?.accounts?.id) {
-    setLoginMessage('Googleの読み込み中です。少し待ってからもう一度押してください');
+    setLoginMessage('Googleの読み込み中です。少し待ってから再度押してください');
     return;
   }
   google.accounts.id.initialize({
@@ -709,7 +709,7 @@ async function handleCredential(response) {
   try {
     ({ token } = await callApi({ action: 'login', idToken: response.credential }));
   } catch {
-    setLoginMessage('ログインできませんでした。時間をおいてもう一度お試しください');
+    setLoginMessage('ログインに失敗しました。時間をおいて再度お試しください');
     return;
   }
   setLoginMessage('');
@@ -747,7 +747,7 @@ function updateOfflineNote() {
   el.hidden = !show;
   // 文節の途中で改行しないよう、ひとまとまりずつ並べる（iPhoneは自動では区切らないため）
   if (show) el.innerHTML = (currentUser
-    ? ['サーバーに', '接続できません。', '入力した内容は', '端末に残り、', '接続が戻ったら', '自動で保存されます。']
+    ? ['サーバーに', '接続できません。', '入力した内容は', '端末に保持され、', '接続の回復後に', '自動で保存されます。']
     : ['サーバーに', '接続できません。', '前回読み込んだ', 'カードを', '表示しています。']
   ).map(t => `<span>${t}</span>`).join('');
 }
@@ -846,7 +846,7 @@ async function logout() {
   try { await flushPending(); } finally { loggingOut = false; }
   if (!currentUser) return; // 保存中にログインの期限切れが分かり、もうログイン画面に戻っている
   if (Object.keys(pending).length &&
-      !confirm('サーバーに接続できず、保存できていない変更があります。\n変更はこの端末に残り、次にこの端末でログインすると保存されます。\nログアウトしますか？')) return;
+      !confirm('サーバーに接続できないため、未保存の変更があります。\n変更はこの端末に保持され、次回この端末でのログイン時に保存されます。\nログアウトしますか？')) return;
   callApi({ action: 'logout', token: currentUser.token }, true).catch(() => {});
   window.google?.accounts?.id?.disableAutoSelect();
   requireLogin('');
@@ -886,7 +886,7 @@ async function fetchCards(isUpdate = false) {
       localStorage.setItem(UPDATED_KEY, updatedAt);
     } catch {} // 保存できなくても表示には影響しない
   } catch (err) {
-    if (isUpdate) alert(`カードを更新できませんでした。\n${err.message}`);
+    if (isUpdate) alert(`カードの更新に失敗しました。\n${err.message}`);
     cardsError = err.message;
     setServerDown(true);
     if (isUpdate || !masterCards.length) render(); // 前回の一覧があれば、それを表示したままにする
@@ -917,14 +917,14 @@ function loadingHTML(text) {
 
 function emptyHTML() {
   const hasFilter = getFilterNames().length > 0 || document.getElementById('q').value.trim() !== '';
-  const text = pickMode && pickedOnly ? 'まだ選んでいません'
+  const text = pickMode && pickedOnly ? '未選択です'
     : hasFilter || !activeTab || pickMode ? '該当するカードはありません'
-    : 'このステータスのカードはまだありません';
+    : 'このステータスのカードはありません';
   return `<div class="empty"><p>${text}</p></div>`;
 }
 
 function messageHTML(text, retry) {
-  return `<div class="empty"><p>${esc(text)}</p>${retry ? `<button type="button" class="btn" style="margin-top:14px" onclick="${retry}">もう一度読み込む</button>` : ''}</div>`;
+  return `<div class="empty"><p>${esc(text)}</p>${retry ? `<button type="button" class="btn" style="margin-top:14px" onclick="${retry}">再読み込み</button>` : ''}</div>`;
 }
 
 // =====================================================
@@ -1301,7 +1301,7 @@ function buildCardHTML(c) {
       if (awakenCard) lines.push(`<button type="button" class="awaken-btn" onclick="openAwakenModal('${awakenCard.id}','覚醒先')" aria-label="覚醒先のカードを開く">覚醒先 →</button>`);
       return lines.join('');
     })()}</div>
-    <select class="status-select" aria-label="ステータス" data-v="${status}" onchange="changeStatus('${c.id}',this)" ${!currentUser ? 'disabled title="ログインすると変更できます"' : ''}>
+    <select class="status-select" aria-label="ステータス" data-v="${status}" onchange="changeStatus('${c.id}',this)" ${!currentUser ? 'disabled title="ログイン後に変更できます"' : ''}>
       ${Object.entries(STATUS_LABELS).map(([v,label]) =>
         `<option value="${v}" ${status===v?'selected':''}>${label}</option>`
       ).join('')}
@@ -1343,8 +1343,8 @@ function render() {
   grid.innerHTML = '';
   grid.dataset.tab = activeTab;
 
-  const problem = !masterCards.length && cardsError ? messageHTML('カードを読み込めませんでした', 'retryLoad()')
-    : myDataError ? messageHTML('所持データを読み込めませんでした', 'retryLoad()')
+  const problem = !masterCards.length && cardsError ? messageHTML('カードの読み込みに失敗しました', 'retryLoad()')
+    : myDataError ? messageHTML('所持データの読み込みに失敗しました', 'retryLoad()')
     : !masterCards.length || !myDataReady ? loadingHTML('読み込み中...') : '';
   if (problem) { grid.innerHTML = problem; return; }
 
@@ -1554,13 +1554,13 @@ function updateExportMenu() {
   const button = document.getElementById('export-run-btn');
 
   document.getElementById('export-pick-btn').style.display = range === 'pick' && cards.length ? '' : 'none';
-  button.textContent = '画像を作る';
+  button.textContent = '画像を作成';
   button.disabled = false;
   button.onclick = runExport;
 
   if (range === 'pick' && !cards.length) {
-    count.textContent = 'まだ選んでいません';
-    note.textContent  = 'IDの入力や絞り込みで選べます';
+    count.textContent = '未選択です';
+    note.textContent  = 'IDや絞り込みで選択できます';
     button.textContent = 'カードを選ぶ';
     button.onclick = () => startPick();
   } else if (!cards.length) {
@@ -1572,7 +1572,7 @@ function updateExportMenu() {
     note.textContent  = '';
     if (images > X_MAX_IMAGES) {
       const grouped = paginate(cards, 'group').length;
-      note.textContent = `Xの1投稿は${X_MAX_IMAGES}枚までです` + (grouped < images ? `。「衣装名でまとめる」なら${grouped}枚になります` : '');
+      note.textContent = `Xの1投稿は${X_MAX_IMAGES}枚までです` + (grouped < images ? `。「衣装名でまとめる」の場合は${grouped}枚です` : '');
     }
   }
 }
@@ -1682,7 +1682,7 @@ async function runExport() {
       const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
       canvas.width = canvas.height = 0; // スマホのメモリ対策
       if (runId !== exportRunId) return;
-      if (!blob) throw new Error('画像を作れませんでした');
+      if (!blob) throw new Error('画像の作成に失敗しました');
       const name = `i7card_${label}_${i + 1}.png`;
       exportFiles.push({ name, url: URL.createObjectURL(blob), file: new File([blob], name, { type: 'image/png' }) });
     }
@@ -1691,7 +1691,7 @@ async function runExport() {
     if (runId !== exportRunId) return;
     clearExportFiles();
     updateExportMenu();
-    document.getElementById('export-note').textContent = '画像を作れませんでした。もう一度お試しください';
+    document.getElementById('export-note').textContent = '画像の作成に失敗しました。再度お試しください';
   }
 }
 
@@ -1703,7 +1703,7 @@ function canShareExport() {
 function showExportResult() {
   document.getElementById('export-form').style.display = 'none';
   document.getElementById('export-result').style.display = '';
-  document.getElementById('export-result-title').textContent = `画像が${exportFiles.length}枚できました`;
+  document.getElementById('export-result-title').textContent = `画像を${exportFiles.length}枚作成しました`;
   document.getElementById('export-thumbs').scrollTop = 0;
   document.getElementById('export-thumbs').replaceChildren(...exportFiles.map(f => {
     const a = document.createElement('a');
@@ -1713,7 +1713,7 @@ function showExportResult() {
     a.appendChild(img);
     return a;
   }));
-  document.getElementById('export-save-btn').textContent = canShareExport() ? '保存・共有する' : 'すべてダウンロード';
+  document.getElementById('export-save-btn').textContent = canShareExport() ? '保存・共有' : 'すべてダウンロード';
 }
 
 async function saveExport() {
@@ -1774,8 +1774,8 @@ function startPick(mode = 'export') {
   document.body.classList.add('picking');
   document.body.classList.toggle('picking-bulk', isBulk);
   document.getElementById('pick-title').textContent = isBulk ? 'まとめて変更するカードを選ぶ' : `${EXPORT_TYPES[exportOpt.type].label}を選ぶ`;
-  document.getElementById('pick-cancel-btn').textContent = isBulk ? '終わる' : 'やめる';
-  document.getElementById('pick-done-btn').textContent = isBulk ? 'ステータスを変える' : '決定';
+  document.getElementById('pick-cancel-btn').textContent = isBulk ? '終了' : 'やめる';
+  document.getElementById('pick-done-btn').textContent = isBulk ? 'ステータスを変更' : '決定';
   document.getElementById('pick-ids').value = '';
   document.getElementById('pick-message').textContent = '';
   render();
@@ -1822,7 +1822,7 @@ function pickByIds() {
   found.forEach(id => pickSet().add(byId.get(id).id));
 
   message.textContent = [
-    found.length && `${found.length}枚選びました。`,
+    found.length && `${found.length}枚選択しました。`,
     missing.length && `${missing.join('、')} ${notFound}`,
   ].filter(Boolean).join('');
   if (found.length) {
@@ -1860,12 +1860,12 @@ function updatePickBar() {
   const all = filteredList.length > 0 && filteredList.every(c => set.has(c.id));
   document.getElementById('pick-count').textContent = count;
   document.getElementById('pick-done-btn').disabled = !count;
-  document.getElementById('pick-range').textContent = pickedOnly ? `選んだカード ${filteredList.length}枚` : `${filteredList.length}枚を表示中`;
+  document.getElementById('pick-range').textContent = pickedOnly ? `選択中のカード ${filteredList.length}枚` : `${filteredList.length}枚を表示中`;
   // 何も絞り込んでいないときの「まとめて選ぶ」は範囲「すべて」と同じなので出さない
   const isNarrowed = pickMode === 'bulk' || pickedOnly || getFilterNames().length > 0 || document.getElementById('q').value.trim() !== '';
   document.getElementById('pick-all-btn').textContent = `この${filteredList.length}枚をまとめて${all ? '外す' : '選ぶ'}`;
   document.getElementById('pick-all-btn').style.display = filteredList.length && isNarrowed ? '' : 'none';
-  document.getElementById('pick-only-btn').textContent = pickedOnly ? '一覧に戻る' : '選んだカードを見る';
+  document.getElementById('pick-only-btn').textContent = pickedOnly ? '一覧に戻る' : '選択中のカードを表示';
   document.getElementById('pick-only-btn').style.display = count || pickedOnly ? '' : 'none';
 }
 
@@ -1876,7 +1876,7 @@ const BULK_KEY = 'i7card_bulk';
 const BULK_HISTORY_MAX = 10;
 let bulkHistory = { undo: [], redo: [] };
 
-const bulkText = ({ to, before }) => `${before.length}枚を「${STATUS_LABELS[to]}」にしました`;
+const bulkText = ({ to, before }) => `${before.length}枚を「${STATUS_LABELS[to]}」に変更`;
 
 function loadBulkHistory() {
   bulkHistory = { undo: [], redo: [] };
@@ -1904,11 +1904,11 @@ function startBulk() {
 
 function showBulkMenu() {
   if (!picked.bulk.size) return;
-  document.getElementById('bulk-title').textContent = `${picked.bulk.size}枚をどのステータスにしますか？`;
+  document.getElementById('bulk-title').textContent = `${picked.bulk.size}枚の変更後のステータス`;
   document.getElementById('bulk-list').innerHTML = Object.entries(STATUS_LABELS)
     .map(([v, label]) => {
       const isSame = [...picked.bulk].every(id => (myData[id] || 'unseen') === v);
-      return `<button type="button" class="bulk-btn" data-v="${v}" onclick="applyBulk('${v}')" ${isSame ? 'disabled' : ''}>${label}${isSame ? '（今のステータス）' : ''}</button>`;
+      return `<button type="button" class="bulk-btn" data-v="${v}" onclick="applyBulk('${v}')" ${isSame ? 'disabled' : ''}>${label}${isSame ? '（現在）' : ''}</button>`;
     }).join('');
   document.getElementById('bulk-modal').classList.add('open');
 }
@@ -1939,7 +1939,7 @@ function undoBulk() {
   setMyAll(before);
   if (before.length) bulkHistory.redo.push({ to: last.to, before });
   saveBulkHistory();
-  updateBulkHistory(before.length ? `${before.length}枚を元に戻しました` : 'どのカードも、そのあと変更済みです', 'さらに戻す');
+  updateBulkHistory(before.length ? `${before.length}枚を元に戻しました` : '対象のカードは、すべてその後に変更済みです', 'さらに戻す');
   renderInPlace();
 }
 
@@ -1950,7 +1950,7 @@ function redoBulk() {
   setMyAll(before.map(([id]) => [id, last.to]));
   if (before.length) bulkHistory.undo.push({ to: last.to, before });
   saveBulkHistory();
-  updateBulkHistory(before.length ? bulkText({ to: last.to, before }) : 'どのカードも、そのあと変更済みです');
+  updateBulkHistory(before.length ? bulkText({ to: last.to, before }) : '対象のカードは、すべてその後に変更済みです');
   renderInPlace();
 }
 

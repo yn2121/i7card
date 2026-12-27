@@ -198,7 +198,7 @@ h1,h2 { font-weight:700; }
     <h2 class="section-title">データの削除</h2>
     <div class="section-body">
       <p>所持ステータスとスキルLvの記録を削除できます。</p>
-      <p id="delete-guest">削除するには、<a href="index.html">カード一覧</a>でログインしてから、このページを開いてください。</p>
+      <p id="delete-guest">削除するには、<a href="index.html">カード一覧</a>でログイン後、このページを開いてください。</p>
       <button type="button" class="btn-delete" id="delete-open" hidden>データを削除</button>
       <p id="delete-done" role="status" hidden><strong>データを削除しました。</strong></p>
     </div>
@@ -304,8 +304,8 @@ async function runDelete() {
   updateRunButton();
   if (error) {
     $('delete-message').textContent = error.code === 'auth'
-      ? 'ログインの期限が切れています。カード一覧でログインし直してください'
-      : '削除できませんでした。時間をおいてもう一度お試しください';
+      ? 'ログインの期限が切れています。カード一覧で再度ログインしてください'
+      : '削除に失敗しました。時間をおいて再度お試しください';
     return;
   }
   // この端末に残っている分も消す
