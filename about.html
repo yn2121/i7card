@@ -22,22 +22,26 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:#eef2f7; --surface:#fff; --surface2:#e3eaf4; --border:#c5d3e8;
-  --accent:#2a5298; --text:#1a2744; --text-muted:#54678f;
+  color-scheme:light;
+  --bg:#eef2f7; --surface:#fff; --surface2:#e9eef5; --border:#8593ad;
+  --accent:#2a5298; --on-accent:#fff; --sel:#dbe5f4; --text:#1a2744; --text-muted:#54678f; --track:#d3dbe7;
+  --s-list:#e57373; --s-awake:#ee8a3c; --s-bench:#e8b84b; --s-viewed:#64a8e8; --s-unseen:#a9b5c5;
+  --danger:#b42323; --notice:#fdf1c7; --on-notice:#664800;
+  --fs-title:1.25rem; --fs-body:1rem; --fs-sub:.875rem; --fs-note:.75rem;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body { background:var(--bg); color:var(--text); font-family:'M PLUS 1p',sans-serif; min-height:100vh; }
 
 header {
   background:var(--surface); border-bottom:1px solid var(--accent);
-  min-height:54px; padding:4px 16px; gap:12px; display:flex; align-items:center; justify-content:space-between;
+  min-height:54px; gap:12px; display:flex; align-items:center; justify-content:space-between; padding:4px max(16px, calc(50vw - 334px));
 }
-.unofficial { font-size:.72rem; line-height:1.2; letter-spacing:.04em; font-weight:500; color:var(--text-muted); white-space:nowrap; }
+.unofficial { font-size:var(--fs-note); line-height:1.2; letter-spacing:.04em; color:var(--text-muted); white-space:nowrap; font-weight:400; }
 .header-left { display:flex; flex-direction:column; gap:1px; white-space:nowrap; }
 .logo { line-height:1; font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:.02em; text-decoration:none; }
 .back-btn {
-  display:flex; align-items:center; min-height:36px; padding:0 10px; margin-right:-10px;
-  color:var(--accent); border-radius:8px; font-size:.8rem; text-decoration:none; white-space:nowrap;
+  display:flex; align-items:center; padding:0 10px; margin-right:-10px;
+  color:var(--accent); border-radius:8px; font-size:var(--fs-sub); text-decoration:none; white-space:nowrap; min-height:44px;
 }
 .back-btn:hover { background:var(--surface2); }
 @media(max-width:600px){
@@ -46,57 +50,52 @@ header {
 }
 @media(max-width:350px){ .logo { font-size:1rem; letter-spacing:0; } }
 
-main { max-width:700px; margin:0 auto; padding:28px 16px; }
+main { max-width:700px; margin:0 auto; padding:28px 16px; padding-top:20px; }
 
-.page-title {
-  font-family:'Rajdhani',sans-serif; font-size:1.4rem; font-weight:700;
-  color:var(--accent); letter-spacing:.02em; margin-bottom:24px;
+.page-title { font-weight:700; font-family:inherit; font-size:var(--fs-title); color:var(--text); letter-spacing:0; margin-bottom:20px;
 }
 
-.section { margin-bottom:32px; }
-.section-title {
-  font-size:.92rem; font-weight:700; color:var(--text); margin-bottom:10px;
+.section { scroll-margin-top:80px; margin-bottom:28px; }
+.section-title { font-weight:700; color:var(--text); font-size:var(--fs-body); margin-bottom:8px;
 }
 .section-body {
-  background:var(--surface); border-radius:10px; padding:18px 20px; font-size:.85rem;
-  line-height:1.9; color:var(--text);
+  background:var(--surface); border-radius:10px; font-size:var(--fs-sub);
+  line-height:1.9; color:var(--text); padding:16px;
 }
 [hidden] { display:none !important; }
 .section-body p + p { margin-top:10px; }
 .section-body ul { padding-left:1.2em; margin-bottom:14px; }
 .section-body a { color:var(--accent); text-decoration:none; }
 .section-body a:hover { text-decoration:underline; }
-
-.section { scroll-margin-top:80px; }
 .contact-links { display:flex; flex-wrap:wrap; gap:10px; }
 .contact-link {
   display:inline-flex; align-items:center; gap:8px;
   background:var(--surface2);
   border-radius:8px; padding:0 18px; min-height:44px; text-decoration:none;
-  color:var(--text); font-size:.85rem; font-weight:500;
-  transition:all .15s; margin-top:8px;
+  color:var(--text); font-size:var(--fs-sub);
+  transition:all .15s; margin-top:8px; font-weight:400;
 }
 .contact-link:hover { color:var(--accent); }
-.x-icon { font-size:1rem; }
+.x-icon { font-size:var(--fs-body); }
 
 /* 補足：箱に入れず、線と小さめの文字で本文と分ける */
 .warning-box {
   border-top:1px solid var(--surface2); padding-top:12px;
-  font-size:.82rem; line-height:1.8; color:var(--text-muted);
+  font-size:var(--fs-sub); line-height:1.8; color:var(--text-muted);
   margin-top:14px;
 }
 
 /* データの削除 */
-.btn-delete, .delete-foot button { min-height:44px; padding:0 18px; border:none; border-radius:8px; font:500 .85rem 'M PLUS 1p',sans-serif; cursor:pointer; }
-.btn-delete { margin-top:12px; background:#fde6e6; color:#991b1b; }
+.btn-delete, .delete-foot button { min-height:44px; padding:0 18px; border:none; border-radius:8px; font:400 var(--fs-sub) 'M PLUS 1p',sans-serif; cursor:pointer; }
+.btn-delete { margin-top:12px; background:var(--surface2); color:var(--danger); }
 .modal-overlay { display:none; position:fixed; inset:0; z-index:1000; padding:16px 0; overflow-y:auto; background:rgba(0,0,0,.45); }
 .modal-overlay.open { display:flex; }
-.modal-box { width:min(92vw, 400px); margin:auto; padding:24px; border-radius:14px; background:var(--surface); box-shadow:0 8px 32px rgba(0,0,0,.2); font-size:.85rem; line-height:1.8; }
-.delete-title { margin-bottom:10px; font-size:1rem; font-weight:700; }
+.modal-box { width:min(92vw, 400px); margin:auto; padding:24px; border-radius:14px; background:var(--surface); box-shadow:0 8px 32px rgba(0,0,0,.2); font-size:var(--fs-sub); line-height:1.8; }
+.delete-title { margin-bottom:10px; font-weight:700; font-size:var(--fs-title); }
 .delete-label { display:block; margin-top:16px; }
 .delete-label input { display:block; width:100%; height:44px; margin-top:8px; padding:0 12px; border:none; border-radius:8px; background:var(--bg); color:var(--text); font:400 16px 'M PLUS 1p',sans-serif; outline:none; }
 .delete-label input:focus { box-shadow:0 0 0 2px var(--accent); }
-.delete-message { margin-top:10px; color:#991b1b; }
+.delete-message { margin-top:10px; color:var(--danger); }
 .delete-message:empty { display:none; }
 .delete-foot { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
 .delete-foot button { background:var(--surface2); color:var(--accent); }
@@ -105,8 +104,22 @@ main { max-width:700px; margin:0 auto; padding:28px 16px; }
 
 footer {
   text-align:center; padding:32px 16px;
-  font-size:.72rem; color:var(--text-muted);
+  font-size:var(--fs-note); color:var(--text-muted);
 }
+
+/* 共通 */
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media(prefers-reduced-motion:reduce){ *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+h1,h2 { font-weight:700; }
+.section-body, .step, .mode-card ul, .status-list { font-size:var(--fs-body); line-height:1.75; }
+.note, .warning-box { font-size:var(--fs-sub); }
+.mode-card-title { font-size:var(--fs-body); }
+.step strong, .section-body p strong { color:inherit; font-weight:400; }
+.section-body p:has(> strong:only-child) strong { font-weight:700; }
+.status-list { grid-template-columns:max-content 1fr; font-size:var(--fs-sub); }
+.status-badge { display:flex; align-items:center; gap:8px; padding:0; font-size:var(--fs-sub); font-weight:400; }
+.status-badge::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--c); }
+.status-desc { word-break:auto-phrase; text-wrap:balance; }
 </style>
 </head>
 <body>
@@ -117,11 +130,11 @@ footer {
 </header>
 
 <main>
-  <div class="page-title">このサイトについて</div>
+  <h1 class="page-title">このサイトについて</h1>
 
   <!-- 免責事項 -->
   <div class="section">
-    <div class="section-title">免責事項</div>
+    <h2 class="section-title">免責事項</h2>
     <div class="section-body">
       <p>このサイトは、アイドリッシュセブンのファンが個人で制作・運営している<strong>非公式のカード管理ツール</strong>です。</p>
       <p>株式会社バンダイナムコエンターテインメントおよび関連企業・団体とは一切関係ありません。</p>
@@ -135,7 +148,7 @@ footer {
 
   <!-- 利用規約 -->
   <div class="section">
-    <div class="section-title">利用規約</div>
+    <h2 class="section-title">利用規約</h2>
     <div class="section-body">
       <p>このサイトはどなたでも、良識の範囲内で自由にご利用いただけます。</p>
       <p>画像出力で作成した画像やスクリーンショットは、SNS等で自由に共有いただけます。</p>
@@ -146,7 +159,7 @@ footer {
 
   <!-- 著作権 -->
   <div class="section">
-    <div class="section-title">著作権について</div>
+    <h2 class="section-title">著作権について</h2>
     <div class="section-body">
       <p>アイドリッシュセブンに関する著作権は、株式会社バンダイナムコエンターテインメントをはじめとする各権利者に帰属します。</p>
       <p>IDOLiSH7™&amp; ©Bandai Namco Entertainment Inc. / ©Bandai Namco Music Live Inc.</p>
@@ -156,7 +169,7 @@ footer {
 
   <!-- プライバシー -->
   <div class="section">
-    <div class="section-title">Googleログインについて</div>
+    <h2 class="section-title">Googleログインについて</h2>
     <div class="section-body">
       <p>所持データの同期のためにGoogleアカウントでのログインをお願いしています。</p>
       <p><strong>使用する情報</strong></p>
@@ -182,7 +195,7 @@ footer {
 
   <!-- データの削除 -->
   <div class="section">
-    <div class="section-title">データの削除</div>
+    <h2 class="section-title">データの削除</h2>
     <div class="section-body">
       <p>所持ステータスとスキルLvの記録を削除できます。</p>
       <p id="delete-guest">削除するには、<a href="index.html">カード一覧</a>でログインしてから、このページを開いてください。</p>
@@ -193,7 +206,7 @@ footer {
 
   <!-- お問い合わせ -->
   <div class="section" id="contact">
-    <div class="section-title">お問い合わせ</div>
+    <h2 class="section-title">お問い合わせ</h2>
     <div class="section-body">
       <p>カード情報の誤りやご要望など、お気軽にお寄せください。</p>
       <div class="contact-links">
